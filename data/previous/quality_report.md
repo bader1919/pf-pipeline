@@ -1,5 +1,5 @@
 # Data Quality Gate Report
-**Generated:** 2026-11-30T20:17:58.141667+00:00
+**Generated:** 2026-12-02T16:04:49.061307+00:00
 **Status:** PASS
 
 ## Overall Statistics
@@ -36,5 +36,5 @@
 
 ## Pipeline Status
 - **Raw Records:** 0
-- **Last Scrape:** 2026-11-30T20:17:47.134598+00:00
+- **Last Scrape:** 2026-12-02T16:04:36.982747+00:00
 - **Total Changes:** 267,095
