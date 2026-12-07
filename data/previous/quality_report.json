@@ -1,5 +1,5 @@
 {
-  "report_time": "2026-12-05T02:25:22.741993+00:00",
+  "report_time": "2026-12-06T01:38:01.679023+00:00",
   "all_listings": {
     "filename": "all_listings.csv",
     "exists": true,
@@ -237,7 +237,7 @@
     }
   },
   "raw_data": {
-    "scraped_at": "2026-12-05T02:25:10.272462+00:00",
+    "scraped_at": "2026-12-06T01:37:47.795212+00:00",
     "total_records": 0,
     "categories": {
       "residential_rent": 0,
