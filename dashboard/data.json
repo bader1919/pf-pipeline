@@ -167,7 +167,7 @@
   "anomalies": [
     {
       "severity": "warning",
-      "message": "'Daily Property Scrape' run actually failed (failed at step: Fail run if DB load failed) -- see https://github.com/bader1919/pf-pipeline/actions/runs/48229880337 for logs."
+      "message": "'Daily Property Scrape' run actually failed (failed at step: Commit data) -- see https://github.com/bader1919/pf-pipeline/actions/runs/48229880337 for logs."
     },
     {
       "severity": "warning",
@@ -186,10 +186,6 @@
       "message": "'Daily Property Scrape' run actually failed (failed at step: Fail run if DB load failed) -- see https://github.com/bader1919/pf-pipeline/actions/runs/47466960637 for logs."
     },
     {
-      "severity": "warning",
-      "message": "'Daily Property Scrape' run actually failed (failed at step: Fail run if DB load failed) -- see https://github.com/bader1919/pf-pipeline/actions/runs/47196305845 for logs."
-    },
-    {
       "severity": "info",
       "message": "Maximum listed price is 406,666,000 BHD -- verify this isn't a data-entry/scrape outlier."
     },
@@ -204,25 +200,34 @@
         "name": "Daily Property Scrape",
         "last_status": "completed",
         "last_conclusion": "failure",
-        "last_run_at": "2026-12-09T04:37:32Z",
-        "real_failures_recent": 6,
+        "last_run_at": "2026-12-09T17:31:49Z",
+        "real_failures_recent": 5,
         "cosmetic_red_recent": 0,
-        "note": "6 run(s) actually failed -- see details below, needs attention."
-      },
-      {
-        "name": "pages build and deployment",
-        "last_status": "in_progress",
-        "last_conclusion": null,
-        "last_run_at": "2026-12-09T04:43:55Z",
-        "real_failures_recent": 1,
-        "cosmetic_red_recent": 0,
-        "note": "1 run(s) actually failed -- see details below, needs attention."
+        "note": "5 run(s) actually failed -- see details below, needs attention."
       },
       {
         "name": "Update Pipeline Dashboard",
         "last_status": "in_progress",
         "last_conclusion": null,
-        "last_run_at": "2026-12-09T04:44:08Z",
+        "last_run_at": "2026-12-09T17:38:13Z",
+        "real_failures_recent": 0,
+        "cosmetic_red_recent": 0,
+        "note": null
+      },
+      {
+        "name": "Tests",
+        "last_status": "completed",
+        "last_conclusion": "success",
+        "last_run_at": "2026-12-09T09:58:17Z",
+        "real_failures_recent": 0,
+        "cosmetic_red_recent": 0,
+        "note": null
+      },
+      {
+        "name": "pages build and deployment",
+        "last_status": "completed",
+        "last_conclusion": "success",
+        "last_run_at": "2026-12-09T04:49:13Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
@@ -232,8 +237,8 @@
       {
         "workflow": "Daily Property Scrape",
         "run_id": 48229880337,
-        "failed_step": "Fail run if DB load failed",
-        "ran_at": "2026-12-09T04:37:32Z",
+        "failed_step": "Commit data",
+        "ran_at": "2026-12-09T17:31:49Z",
         "html_url": "https://github.com/bader1919/pf-pipeline/actions/runs/48229880337"
       },
       {
@@ -263,20 +268,6 @@
         "failed_step": "Fail run if DB load failed",
         "ran_at": "2026-12-05T02:20:42Z",
         "html_url": "https://github.com/bader1919/pf-pipeline/actions/runs/47466960637"
-      },
-      {
-        "workflow": "Daily Property Scrape",
-        "run_id": 47196305845,
-        "failed_step": "Fail run if DB load failed",
-        "ran_at": "2026-12-03T20:28:26Z",
-        "html_url": "https://github.com/bader1919/pf-pipeline/actions/runs/47196305845"
-      },
-      {
-        "workflow": "pages build and deployment",
-        "run_id": 46923574324,
-        "failed_step": "Deploy to GitHub Pages",
-        "ran_at": "2026-12-02T16:13:54Z",
-        "html_url": "https://github.com/bader1919/pf-pipeline/actions/runs/46923574324"
       }
     ]
   },
@@ -678,5 +669,5 @@
       }
     ]
   },
-  "dashboard_updated": "2026-12-09T04:49:08.846220+00:00"
+  "dashboard_updated": "2026-12-09T17:45:31.815219+00:00"
 }
