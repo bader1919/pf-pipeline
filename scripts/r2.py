@@ -3,11 +3,15 @@ Cloudflare R2 helpers: upload the raw archive / Parquet files, and verify them.
 
   python scripts/r2.py upload data/raw_archive raw_archive   # local dir -> bucket prefix
   python scripts/r2.py upload data/parquet parquet
-  python scripts/r2.py verify                                # R2 vs local archive
+  python scripts/r2.py download raw_archive/2026-06-09 data/raw_archive/2026-06-09
+  python scripts/r2.py verify                                # Parquet vs raw manifests in R2
 
-upload skips files already in R2 with the same size, so it is safe to re-run.
-verify checks every raw archive file is in R2 with the same size, and that
-the Parquet rows per day in R2 match each day's manifest total.
+R2 is the only home of the raw archive: it is not committed to git (it made
+the repo ~5 GB). upload skips files already in R2 with the same size, so it
+is safe to re-run; download likewise skips files already present locally.
+verify checks that the Parquet rows per day in R2 match each day's raw
+manifest total in R2, and, for any local data/raw_archive/ files, that R2
+holds them with the same size.
 
 Needs R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY.
 """
@@ -60,6 +64,23 @@ def upload(local_dir, prefix):
     print(f"{local_dir} -> r2://{BUCKET}/{prefix}: {sent} uploaded, {skipped} already there")
 
 
+def download(prefix, local_dir):
+    s3, root = client(), Path(local_dir)
+    prefix = prefix.rstrip("/")
+    got = skipped = 0
+    for key, size in sorted(remote_sizes(s3, prefix).items()):
+        path = root / key[len(prefix) + 1:]
+        if path.exists() and path.stat().st_size == size:
+            skipped += 1
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        s3.download_file(BUCKET, key, str(path))
+        got += 1
+    print(f"r2://{BUCKET}/{prefix} -> {local_dir}: {got} downloaded, {skipped} already there")
+    if got + skipped == 0:
+        sys.exit(f"nothing in r2://{BUCKET}/{prefix}/")
+
+
 def verify():
     import duckdb
 
@@ -67,9 +88,9 @@ def verify():
 
     have = remote_sizes(s3, "raw_archive")
     local = {f"raw_archive/{p.relative_to(ARCHIVE).as_posix()}": p.stat().st_size
-             for p in ARCHIVE.rglob("*") if p.is_file()}
+             for p in ARCHIVE.rglob("*") if p.is_file()} if ARCHIVE.exists() else {}
     bad = [k for k, size in local.items() if have.get(k) != size]
-    print(f"raw archive: {len(local)} local files, {len(have)} in R2, {len(bad)} missing or different")
+    print(f"raw archive: {len(have)} files in R2; {len(local)} local, {len(bad)} of them missing or different in R2")
     ok &= not bad
 
     con = duckdb.connect()
@@ -79,15 +100,18 @@ def verify():
         SELECT strftime(snapshot_date, '%Y-%m-%d'), count(*)
         FROM read_parquet('r2://{BUCKET}/parquet/*/*.parquet', union_by_name=true)
         GROUP BY 1""").fetchall())
-    for day in sorted(p.name for p in ARCHIVE.iterdir() if p.is_dir()):
-        manifest = ARCHIVE / day / "manifest.json.gz"
-        expected = json.load(gzip.open(manifest))["total"] if manifest.exists() else None
+    days = sorted({k.split("/")[1] for k in have})
+    for day in days:
+        key = f"raw_archive/{day}/manifest.json.gz"
+        expected = (json.loads(gzip.decompress(s3.get_object(Bucket=BUCKET, Key=key)["Body"].read()))["total"]
+                    if key in have else None)
         got = rows.get(day, 0)
         if expected is not None and expected < MIN_ROWS:
             continue  # partial scrape, not exported
         if got != expected:
             print(f"  MISMATCH {day}: parquet {got} rows, manifest {expected}")
             ok = False
+    print(f"raw archive: {len(days)} days in R2")
     print(f"parquet: {len(rows)} days in R2, {sum(rows.values())} rows")
     print("VERIFY OK" if ok else "VERIFY FAILED")
     return ok
@@ -97,6 +121,8 @@ if __name__ == "__main__":
     cmd = sys.argv[1:2]
     if cmd == ["upload"] and len(sys.argv) == 4:
         upload(sys.argv[2], sys.argv[3])
+    elif cmd == ["download"] and len(sys.argv) == 4:
+        download(sys.argv[2], sys.argv[3])
     elif cmd == ["verify"]:
         sys.exit(0 if verify() else 1)
     else:

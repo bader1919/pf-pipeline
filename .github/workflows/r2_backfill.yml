@@ -1,7 +1,7 @@
 name: R2 backfill
 
-# Manual: export every archive day to Parquet, upload the raw archive and the
-# Parquet files to Cloudflare R2, then verify R2 against the local archive.
+# Manual: download the raw archive from R2 (its only home -- it is not in git),
+# re-export every day to Parquet, upload any missing Parquet, then verify.
 # Safe to re-run: files already in R2 with the same size are skipped.
 
 on:
@@ -27,11 +27,11 @@ jobs:
 
       - run: pip install -r scraper/requirements.txt
 
+      - name: Download raw archive from R2
+        run: python scripts/r2.py download raw_archive data/raw_archive
+
       - name: Export Parquet (all archive days)
         run: python scripts/export_parquet.py
-
-      - name: Upload raw archive
-        run: python scripts/r2.py upload data/raw_archive raw_archive
 
       - name: Upload Parquet
         run: python scripts/r2.py upload data/parquet parquet

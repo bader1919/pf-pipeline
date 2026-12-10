@@ -38,7 +38,7 @@ pytest tests/
 ```
 API (__NEXT_DATA__ in Next.js HTML)
   → data/raw/*.json                         (gitignored, large)
-  → data/raw_archive/YYYY-MM-DD/*.json.gz   (gzip-compressed, committed)
+  → data/raw_archive/YYYY-MM-DD/*.json.gz   (gzip-compressed, gitignored — uploaded to R2 only)
   → data/latest/*.csv                       (flat 116-column CSVs, committed)
   → data/previous/*.csv                     (yesterday's snapshot, for diffing)
   → data/changes/*.csv                      (cumulative + daily change logs)
@@ -69,7 +69,7 @@ Boolean fields use a `bk(*keys)` helper so Python's `or` chain never drops `Fals
 
 **`scripts/export_parquet.py`** — Re-cleans archive days and writes `data/parquet/<category>/YYYY-MM-DD.parquet` (all cleaner columns as text + `snapshot_date`; partial days < 20,000 skipped). `data/parquet/` is gitignored — the files live in R2.
 
-**`scripts/r2.py`** — Cloudflare R2 (bucket `pf-pipeline`, S3 API via boto3; needs `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`). `upload <dir> <prefix>` skips files already there with the same size; `verify` checks every raw archive file is in R2 and Parquet rows per day match each manifest total. R2 layout: `raw_archive/YYYY-MM-DD/*.json.gz`, `parquet/<category>/YYYY-MM-DD.parquet`. Query with DuckDB: `CREATE SECRET (TYPE r2, ...)` then `FROM 'r2://pf-pipeline/parquet/residential_rent/*.parquet'`.
+**`scripts/r2.py`** — Cloudflare R2 (bucket `pf-pipeline`, S3 API via boto3; needs `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`). `upload <dir> <prefix>` skips files already there with the same size; `download <prefix> <dir>` fetches from R2 (skips files already present); `verify` checks Parquet rows per day match each raw manifest total in R2. R2 layout: `raw_archive/YYYY-MM-DD/*.json.gz`, `parquet/<category>/YYYY-MM-DD.parquet`. Query with DuckDB: `CREATE SECRET (TYPE r2, ...)` then `FROM 'r2://pf-pipeline/parquet/residential_rent/*.parquet'`.
 
 **`notebooks/pf_explore.ipynb`** — DuckDB notebook over the R2 Parquet: asks for the R2 keys (never stored), builds a local `pf_local.duckdb` copy (incremental on re-run), example market questions. `PF_PARQUET_BASE` overrides the source (e.g. a local folder).
 
@@ -86,7 +86,7 @@ Boolean fields use a `bk(*keys)` helper so Python's `or` chain never drops `Fals
 | `daily_scrape.yml` | `cron: 0 20 * * *` + manual | scrape → clean → compare → report → quality gate → archive → **R2 upload** → commit. **Run goes RED (and GitHub emails the owner) when the quality gate or the R2 upload fails** — data is still committed first for forensics. |
 | `update_dashboard.yml` | After daily scrape + manual | Regenerates `dashboard/data.json`, commits, triggers Pages deploy |
 | `tests.yml` | Push/PR touching scraper/scripts/tests | `pytest tests/` |
-| `r2_backfill.yml` | Manual | Export all archive days to Parquet, upload raw archive + Parquet to R2, verify. Safe to re-run |
+| `r2_backfill.yml` | Manual | Download the raw archive from R2, re-export all days to Parquet, upload missing Parquet, verify. Safe to re-run |
 | `timing_study.yml` | Disabled (study complete; optimal window = 20:00 UTC) | — |
 
 ### Secrets (repo → Settings → Secrets → Actions)
@@ -107,16 +107,17 @@ Partial-fill by design: `bedrooms/bathrooms` (~84%, commercial listings omit), `
 ### Lessons encoded in this repo (do not regress)
 
 1. **Never trust green checkmarks** — validate content, not process. The gate hard-fails now.
-2. **Keep raw data** — the gzip archive turned two data disasters into afternoon fixes.
+2. **Keep raw data** — the gzip archive (now in R2 only) turned two data disasters into afternoon fixes. If the R2 upload fails, that day's raw data is lost — treat a red R2 step as urgent.
 3. **Test against real data** — `tests/fixtures/live_listing.json` is a real archived listing; the fixture test in CI would have caught every historical cleaner bug.
 4. **Expect PF to redesign** — discovery must never depend solely on HTML markup; `__NEXT_DATA__` counts are the stable substrate.
 
 ### Raw data archiving / recovery
 
-`data/raw/` is gitignored. Each scrape gzips raw JSON (~85% smaller) to `data/raw_archive/YYYY-MM-DD/` (committed). To re-clean and re-load any past day:
+`data/raw/` and `data/raw_archive/` are gitignored. Each scrape gzips raw JSON (~85% smaller) to `data/raw_archive/YYYY-MM-DD/` and uploads it to R2 — **R2 is the archive's only copy** (it was removed from git on 2026-12-10 because it made the repo ~5 GB and every session clone slow). To re-clean any past day:
 
 ```bash
 DATE=2026-06-09
+python scripts/r2.py download raw_archive/$DATE data/raw_archive/$DATE   # needs the R2_* keys
 mkdir -p data/raw
 for f in data/raw_archive/$DATE/*.json.gz; do
   gzip -d -c "$f" > "data/raw/$(basename $f .gz)"

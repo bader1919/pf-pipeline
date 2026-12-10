@@ -14,7 +14,7 @@ Every day at 20:00 UTC the pipeline:
 1. **Scrapes** 6 categories via dynamic subcategory discovery — residential rent/sale, commercial rent/sale, new projects, agents
 2. **Cleans** every field into flat 116-column CSVs (nothing dropped)
 3. **Compares** today vs yesterday and records what changed
-4. **Archives** raw JSON compressed to `data/raw_archive/`
+4. **Archives** raw JSON (gzip) and Parquet to Cloudflare R2 — not to git, which keeps the repo small
 5. **Updates** the dashboard at the link above
 
 ## Output files (committed to this repo)
@@ -25,7 +25,6 @@ Every day at 20:00 UTC the pipeline:
 | `data/latest/*.csv` | Per-category snapshots |
 | `data/changes/all_changes.csv` | Cumulative change log — core demand intelligence |
 | `data/changes/YYYY-MM-DD.csv` | Daily delta |
-| `data/raw_archive/YYYY-MM-DD/` | Gzip-compressed raw JSON for re-processing |
 | `dashboard/data.json` | Dashboard data (auto-generated) |
 
 ## Demand analysis with `all_changes.csv`
@@ -62,10 +61,11 @@ python scripts/update_dashboard.py
 
 ## Re-clean from archive
 
-If the cleaner logic changes, past data can be re-processed from the compressed archive:
+If the cleaner logic changes, past data can be re-processed from the compressed archive in R2:
 
 ```bash
 DATE=2026-06-09
+python scripts/r2.py download raw_archive/$DATE data/raw_archive/$DATE   # needs the R2_* keys
 mkdir -p data/raw
 for f in data/raw_archive/$DATE/*.json.gz; do
   gzip -d -c "$f" > "data/raw/$(basename $f .gz)"
