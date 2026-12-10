@@ -1,6 +1,6 @@
 {
-  "status": "warning",
-  "last_run": "2026-12-09T04:43:29.034720+00:00",
+  "status": "healthy",
+  "last_run": "2026-12-10T08:46:28.174001+00:00",
   "data_age_hours": 0.0,
   "quality_score": 100.0,
   "total_listings": 27221,
@@ -166,26 +166,6 @@
   },
   "anomalies": [
     {
-      "severity": "warning",
-      "message": "'Daily Property Scrape' run actually failed (failed at step: Commit data) -- see https://github.com/bader1919/pf-pipeline/actions/runs/48229880337 for logs."
-    },
-    {
-      "severity": "warning",
-      "message": "'Daily Property Scrape' run actually failed (failed at step: Fail run if DB load failed) -- see https://github.com/bader1919/pf-pipeline/actions/runs/48004281969 for logs."
-    },
-    {
-      "severity": "warning",
-      "message": "'Daily Property Scrape' run actually failed (failed at step: Fail run if DB load failed) -- see https://github.com/bader1919/pf-pipeline/actions/runs/47731283565 for logs."
-    },
-    {
-      "severity": "warning",
-      "message": "'Daily Property Scrape' run actually failed (failed at step: Fail run if DB load failed) -- see https://github.com/bader1919/pf-pipeline/actions/runs/47593655072 for logs."
-    },
-    {
-      "severity": "warning",
-      "message": "'Daily Property Scrape' run actually failed (failed at step: Fail run if DB load failed) -- see https://github.com/bader1919/pf-pipeline/actions/runs/47466960637 for logs."
-    },
-    {
       "severity": "info",
       "message": "Maximum listed price is 406,666,000 BHD -- verify this isn't a data-entry/scrape outlier."
     },
@@ -199,17 +179,26 @@
       {
         "name": "Daily Property Scrape",
         "last_status": "completed",
-        "last_conclusion": "failure",
-        "last_run_at": "2026-12-09T17:31:49Z",
-        "real_failures_recent": 5,
+        "last_conclusion": "success",
+        "last_run_at": "2026-12-10T08:45:38Z",
+        "real_failures_recent": 3,
         "cosmetic_red_recent": 0,
-        "note": "5 run(s) actually failed -- see details below, needs attention."
+        "note": "3 run(s) actually failed -- see details below, needs attention."
       },
       {
         "name": "Update Pipeline Dashboard",
         "last_status": "in_progress",
         "last_conclusion": null,
-        "last_run_at": "2026-12-09T17:38:13Z",
+        "last_run_at": "2026-12-10T08:46:53Z",
+        "real_failures_recent": 0,
+        "cosmetic_red_recent": 0,
+        "note": null
+      },
+      {
+        "name": "pages build and deployment",
+        "last_status": "in_progress",
+        "last_conclusion": null,
+        "last_run_at": "2026-12-10T08:46:44Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
@@ -218,16 +207,16 @@
         "name": "Tests",
         "last_status": "completed",
         "last_conclusion": "success",
-        "last_run_at": "2026-12-09T09:58:17Z",
+        "last_run_at": "2026-12-10T00:52:29Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
       },
       {
-        "name": "pages build and deployment",
+        "name": "R2 backfill",
         "last_status": "completed",
         "last_conclusion": "success",
-        "last_run_at": "2026-12-09T04:49:13Z",
+        "last_run_at": "2026-12-10T00:01:51Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
@@ -254,20 +243,6 @@
         "failed_step": "Fail run if DB load failed",
         "ran_at": "2026-12-07T01:47:22Z",
         "html_url": "https://github.com/bader1919/pf-pipeline/actions/runs/47731283565"
-      },
-      {
-        "workflow": "Daily Property Scrape",
-        "run_id": 47593655072,
-        "failed_step": "Fail run if DB load failed",
-        "ran_at": "2026-12-06T01:33:07Z",
-        "html_url": "https://github.com/bader1919/pf-pipeline/actions/runs/47593655072"
-      },
-      {
-        "workflow": "Daily Property Scrape",
-        "run_id": 47466960637,
-        "failed_step": "Fail run if DB load failed",
-        "ran_at": "2026-12-05T02:20:42Z",
-        "html_url": "https://github.com/bader1919/pf-pipeline/actions/runs/47466960637"
       }
     ]
   },
@@ -669,5 +644,5 @@
       }
     ]
   },
-  "dashboard_updated": "2026-12-09T17:45:31.815219+00:00"
+  "dashboard_updated": "2026-12-10T08:47:32.388805+00:00"
 }
