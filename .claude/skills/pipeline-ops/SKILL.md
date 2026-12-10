@@ -22,13 +22,14 @@ Symptom: quality gate CRITICAL `min_listings`, or dashboard total far below ~25k
 ## Diagnose empty/low fill-rate columns
 
 - Compare against the "Known permanent gaps" list in CLAUDE.md first — most gaps are by design.
-- A CORE field (listed_date, area_name, agent_id, property_type, contact_*) dropping to ~0% means the API shape changed. Decompress that day's `data/raw_archive/` file, inspect one record's real keys, fix `flatten_listing` in `scraper/cleaner.py`, extend `tests/test_cleaner.py`, then re-clean + re-export (recipe below).
+- A CORE field (listed_date, area_name, agent_id, property_type, contact_*) dropping to ~0% means the API shape changed. Download that day from R2 (`python scripts/r2.py download raw_archive/$DATE data/raw_archive/$DATE`), decompress it, inspect one record's real keys, fix `flatten_listing` in `scraper/cleaner.py`, extend `tests/test_cleaner.py`, then re-clean + re-export (recipe below).
 - Remember the two formats (live nested snake_case under `property` vs flat camelCase) and the traps: `location_tree` (underscore), boolean False dying in `or`-chains (use `bk()`), literal `'none'` strings in numeric columns (cast defensively when querying the Parquet).
 
 ## Re-clean + re-export any past day (idempotent)
 
 ```bash
 DATE=YYYY-MM-DD
+python scripts/r2.py download raw_archive/$DATE data/raw_archive/$DATE   # needs the R2_* keys
 mkdir -p data/raw
 for f in data/raw_archive/$DATE/*.json.gz; do gzip -d -c "$f" > "data/raw/$(basename $f .gz)"; done
 python scraper/cleaner.py

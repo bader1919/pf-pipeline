@@ -56,8 +56,9 @@ jobs:
         continue-on-error: true
 
       # ── Step 7: Compress and archive raw JSON for future re-cleaning ──────────
-      # Raw JSON is gzip-compressed (~85% smaller) then committed to data/raw_archive/.
-      # This allows re-running the cleaner against any past snapshot if the schema changes.
+      # Raw JSON is gzip-compressed (~85% smaller) into data/raw_archive/, which the
+      # next step uploads to R2. It is NOT committed: R2 is its only home (keeping
+      # it in git made the repo ~5 GB). Re-clean a past day by downloading it from R2.
       - name: Archive raw JSON (compressed)
         run: |
           DATE=$(date -u '+%Y-%m-%d')
@@ -82,8 +83,9 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: |
           DATE=$(ls data/raw_archive | tail -1)
-          python scripts/export_parquet.py --days "$DATE"
+          # raw first: R2 is the archive's only copy, so it must not depend on the export
           python scripts/r2.py upload "data/raw_archive/$DATE" "raw_archive/$DATE"
+          python scripts/export_parquet.py --days "$DATE"
           python scripts/r2.py upload data/parquet parquet
         continue-on-error: true
 
@@ -99,7 +101,6 @@ jobs:
           git add data/latest_report.json
           git add data/latest/quality_report.json
           git add data/latest/quality_report.md
-          git add data/raw_archive/
 
           # Only commit if there is something staged
           if git diff --staged --quiet; then

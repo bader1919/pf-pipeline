@@ -1,5 +1,7 @@
-# Raw JSON — large, not committed directly (use data/raw_archive/ for compressed copies)
+# Raw JSON — large, not committed
 data/raw/
+# Compressed raw archive -- lives only in Cloudflare R2 (scripts/r2.py download)
+data/raw_archive/
 
 # Python
 __pycache__/
