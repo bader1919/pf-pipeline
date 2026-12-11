@@ -1,6 +1,6 @@
 {
   "status": "healthy",
-  "last_run": "2026-12-10T08:46:28.174001+00:00",
+  "last_run": "2026-12-11T10:02:27.629231+00:00",
   "data_age_hours": 0.0,
   "quality_score": 100.0,
   "total_listings": 27221,
@@ -180,16 +180,16 @@
         "name": "Daily Property Scrape",
         "last_status": "completed",
         "last_conclusion": "success",
-        "last_run_at": "2026-12-10T08:45:38Z",
-        "real_failures_recent": 3,
+        "last_run_at": "2026-12-11T10:01:45Z",
+        "real_failures_recent": 2,
         "cosmetic_red_recent": 0,
-        "note": "3 run(s) actually failed -- see details below, needs attention."
+        "note": "2 run(s) actually failed -- see details below, needs attention."
       },
       {
         "name": "Update Pipeline Dashboard",
         "last_status": "in_progress",
         "last_conclusion": null,
-        "last_run_at": "2026-12-10T08:46:53Z",
+        "last_run_at": "2026-12-11T10:02:57Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
@@ -198,7 +198,7 @@
         "name": "pages build and deployment",
         "last_status": "in_progress",
         "last_conclusion": null,
-        "last_run_at": "2026-12-10T08:46:44Z",
+        "last_run_at": "2026-12-11T10:02:47Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
@@ -236,13 +236,6 @@
         "failed_step": "Fail run if DB load failed",
         "ran_at": "2026-12-08T06:41:20Z",
         "html_url": "https://github.com/bader1919/pf-pipeline/actions/runs/48004281969"
-      },
-      {
-        "workflow": "Daily Property Scrape",
-        "run_id": 47731283565,
-        "failed_step": "Fail run if DB load failed",
-        "ran_at": "2026-12-07T01:47:22Z",
-        "html_url": "https://github.com/bader1919/pf-pipeline/actions/runs/47731283565"
       }
     ]
   },
@@ -644,5 +637,5 @@
       }
     ]
   },
-  "dashboard_updated": "2026-12-10T08:47:32.388805+00:00"
+  "dashboard_updated": "2026-12-11T10:03:33.500292+00:00"
 }
