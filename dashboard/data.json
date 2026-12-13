@@ -1,6 +1,6 @@
 {
   "status": "healthy",
-  "last_run": "2026-12-12T10:28:03.588266+00:00",
+  "last_run": "2026-12-13T08:25:56.964329+00:00",
   "data_age_hours": 0.0,
   "quality_score": 100.0,
   "total_listings": 27221,
@@ -177,19 +177,10 @@
   "actions_health": {
     "workflows": [
       {
-        "name": "Daily Property Scrape",
-        "last_status": "completed",
-        "last_conclusion": "success",
-        "last_run_at": "2026-12-12T10:27:20Z",
-        "real_failures_recent": 1,
-        "cosmetic_red_recent": 0,
-        "note": "1 run(s) actually failed -- see details below, needs attention."
-      },
-      {
         "name": "Update Pipeline Dashboard",
         "last_status": "in_progress",
         "last_conclusion": null,
-        "last_run_at": "2026-12-12T10:28:27Z",
+        "last_run_at": "2026-12-13T08:26:21Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
@@ -198,7 +189,16 @@
         "name": "pages build and deployment",
         "last_status": "in_progress",
         "last_conclusion": null,
-        "last_run_at": "2026-12-12T10:28:19Z",
+        "last_run_at": "2026-12-13T08:26:13Z",
+        "real_failures_recent": 0,
+        "cosmetic_red_recent": 0,
+        "note": null
+      },
+      {
+        "name": "Daily Property Scrape",
+        "last_status": "completed",
+        "last_conclusion": "success",
+        "last_run_at": "2026-12-13T08:25:20Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
@@ -222,15 +222,7 @@
         "note": null
       }
     ],
-    "real_failure_details": [
-      {
-        "workflow": "Daily Property Scrape",
-        "run_id": 48229880337,
-        "failed_step": "Commit data",
-        "ran_at": "2026-12-09T17:31:49Z",
-        "html_url": "https://github.com/bader1919/pf-pipeline/actions/runs/48229880337"
-      }
-    ]
+    "real_failure_details": []
   },
   "pipeline_steps": [
     {
@@ -630,5 +622,5 @@
       }
     ]
   },
-  "dashboard_updated": "2026-12-12T10:29:02.685226+00:00"
+  "dashboard_updated": "2026-12-13T08:26:52.194027+00:00"
 }
