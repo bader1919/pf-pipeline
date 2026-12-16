@@ -1,5 +1,5 @@
 {
-  "report_generated_at": "2026-12-15T14:56:34.951304+00:00",
+  "report_generated_at": "2026-12-16T09:09:29.382925+00:00",
   "pipeline_status": "success",
   "total_listings": 27221,
   "complete_records": 27221,
@@ -66,7 +66,7 @@
   },
   "raw_data": {
     "exists": true,
-    "scraped_at": "2026-12-15T14:56:27.501985+00:00",
+    "scraped_at": "2026-12-16T09:09:23.312482+00:00",
     "categories": 6,
     "total_records": 0,
     "counts": {
