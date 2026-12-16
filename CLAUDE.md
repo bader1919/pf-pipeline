@@ -96,7 +96,9 @@ Boolean fields use a `bk(*keys)` helper so Python's `or` chain never drops `Fals
 
 ### Dashboard
 
-`dashboard/index.html` — static SPA reading `dashboard/data.json`, on GitHub Pages at `bader1919.github.io/pf-pipeline/dashboard/`. Renders pipeline status, category counts, 14-day trend, field fill rates, anomalies, Actions run health.
+`dashboard/index.html` — static SPA reading `dashboard/data.json`, on GitHub Pages at `bader1919.github.io/pf-pipeline/dashboard/`. Single screen, no scrolling on desktop: a status headline, a 30-day record of listings collected per day, things to check, the newest data by category and field completeness.
+
+`data/scrape_log.jsonl` (committed, appended by `scripts/log_scrape.py` right after the scrape step) records what each run really collected. The dashboard reads it and the CSVs' own `scraped_at`, never file times: a 0-listing scrape leaves `data/latest/` untouched, so the CSVs alone looked healthy for weeks while nothing was collected.
 
 ### Known permanent gaps (not bugs)
 

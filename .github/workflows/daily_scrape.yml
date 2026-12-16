@@ -37,6 +37,13 @@ jobs:
       - name: Scrape PropertyFinder BH
         run: python scraper/pf_scraper.py
 
+      # Record what the scrape actually collected (committed as data/scrape_log.jsonl).
+      # The dashboard reads this instead of trusting data/latest/, which a
+      # 0-listing scrape leaves untouched.
+      - name: Log scrape result
+        if: always()
+        run: python scripts/log_scrape.py
+
       # ── Step 2: Flatten raw JSON → clean CSVs in data/latest/ ───────────────
       - name: Clean data
         run: python scraper/cleaner.py
@@ -99,6 +106,7 @@ jobs:
           git add data/previous/
           git add data/changes/
           git add data/latest_report.json
+          git add data/scrape_log.jsonl
           git add data/latest/quality_report.json
           git add data/latest/quality_report.md
 
