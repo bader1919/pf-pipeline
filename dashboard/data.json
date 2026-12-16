@@ -1,7 +1,228 @@
 {
-  "status": "healthy",
+  "status": "error",
   "last_run": "2026-12-16T09:09:29.382925+00:00",
-  "data_age_hours": 0.0,
+  "data_age_hours": 712.7,
+  "snapshot_at": "2026-11-17T02:54:31.458024+00:00",
+  "last_scrape": {
+    "date": "2026-12-16",
+    "scraped_at": "2026-12-16T09:09:23+00:00",
+    "total": 0,
+    "run_id": 49760594922,
+    "source": "recovered from Actions log"
+  },
+  "days_without_data": 29,
+  "collection_history": [
+    {
+      "date": "2026-11-17",
+      "collected": 27221,
+      "new": 852,
+      "removed": 536,
+      "price_changed": 40
+    },
+    {
+      "date": "2026-11-18",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-11-19",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-11-20",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-11-21",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-11-22",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-11-23",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-11-24",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-11-25",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-11-26",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-11-27",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-11-28",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-11-29",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-11-30",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-12-01",
+      "collected": null,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-12-02",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-12-03",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-12-04",
+      "collected": null,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-12-05",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-12-06",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-12-07",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-12-08",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-12-09",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-12-10",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-12-11",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-12-12",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-12-13",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-12-14",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-12-15",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-12-16",
+      "collected": 0,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    }
+  ],
   "quality_score": 100.0,
   "total_listings": 27221,
   "new_listings": 852,
@@ -166,6 +387,10 @@
   },
   "anomalies": [
     {
+      "severity": "error",
+      "message": "The last scrape (2026-12-16) collected 0 listings -- no healthy scrape for 29 days. The newest data is from 17 November. PropertyFinder is answering with a bot challenge page instead of listings."
+    },
+    {
       "severity": "info",
       "message": "Maximum listed price is 406,666,000 BHD -- verify this isn't a data-entry/scrape outlier."
     },
@@ -177,19 +402,19 @@
   "actions_health": {
     "workflows": [
       {
-        "name": "Update Pipeline Dashboard",
-        "last_status": "in_progress",
-        "last_conclusion": null,
-        "last_run_at": "2026-12-16T09:09:53Z",
+        "name": "pages build and deployment",
+        "last_status": "completed",
+        "last_conclusion": "success",
+        "last_run_at": "2026-12-16T09:10:25Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
       },
       {
-        "name": "pages build and deployment",
-        "last_status": "in_progress",
-        "last_conclusion": null,
-        "last_run_at": "2026-12-16T09:09:45Z",
+        "name": "Update Pipeline Dashboard",
+        "last_status": "completed",
+        "last_conclusion": "success",
+        "last_run_at": "2026-12-16T09:09:53Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
@@ -215,7 +440,7 @@
     {
       "step": "2. Clean",
       "script": "scraper/cleaner.py",
-      "does": "Flattens raw JSON into the 114-column CSV schema in data/latest/"
+      "does": "Flattens raw JSON into the 116-column CSV schema in data/latest/"
     },
     {
       "step": "3. Compare",
@@ -233,9 +458,14 @@
       "does": "Scores completeness per field/category -- writes quality_report.json/.md"
     },
     {
-      "step": "6. Dashboard",
+      "step": "6. Archive",
+      "script": "scripts/r2.py",
+      "does": "Uploads the day's raw JSON and Parquet to Cloudflare R2 (the archive's only copy)"
+    },
+    {
+      "step": "7. Dashboard",
       "script": "scripts/update_dashboard.py",
-      "does": "Generates this page's data.json (runs after Daily Scrape or Timing Study)"
+      "does": "Generates this page's data.json after each Daily Scrape"
     }
   ],
   "field_fill_rates": {
@@ -604,5 +834,5 @@
       }
     ]
   },
-  "dashboard_updated": "2026-12-16T09:10:22.369818+00:00"
+  "dashboard_updated": "2026-12-16T19:38:46.676769+00:00"
 }

@@ -22,6 +22,10 @@ ALL_LISTINGS    = Path("data/latest/all_listings.csv")
 CHANGES_DIR     = Path("data/changes")
 ALL_CHANGES     = CHANGES_DIR / "all_changes.csv"
 DASHBOARD_DATA  = Path("dashboard/data.json")
+SCRAPE_LOG      = Path("data/scrape_log.jsonl")
+
+HISTORY_DAYS = 30        # days shown in the collection record
+MIN_HEALTHY_SCRAPE = 20000   # same floor as the quality gate
 
 TREND_DAYS = 14   # how many days of daily change history to surface
 
@@ -38,6 +42,71 @@ def load_json(path: Path):
         return json.loads(path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, IOError):
         return None
+
+
+def hours_since(iso):
+    if not iso:
+        return None
+    try:
+        t = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=timezone.utc)
+    return round((datetime.now(timezone.utc) - t).total_seconds() / 3600, 1)
+
+
+def snapshot_scraped_at():
+    """When the rows in data/latest/ were actually scraped (not the file mtime,
+    which is always 'now' after a fresh checkout)."""
+    if not ALL_LISTINGS.exists():
+        return None
+    latest = None
+    with open(ALL_LISTINGS, encoding="utf-8-sig") as f:
+        for row in csv.DictReader(f):
+            v = row.get("scraped_at")
+            if v and (latest is None or v > latest):
+                latest = v
+    return latest
+
+
+def load_scrape_log():
+    """One entry per day (the day's last run) from data/scrape_log.jsonl."""
+    by_day = {}
+    if SCRAPE_LOG.exists():
+        for line in SCRAPE_LOG.read_text(encoding="utf-8").splitlines():
+            try:
+                e = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if e.get("date"):
+                by_day[e["date"]] = e
+    return by_day
+
+
+def load_collection_history(scrape_log):
+    """Last HISTORY_DAYS calendar days: what each day's scrape collected
+    (None = no run recorded) plus that day's change counts."""
+    from datetime import timedelta
+    today = datetime.now(timezone.utc).date()
+    history = []
+    for i in range(HISTORY_DAYS - 1, -1, -1):
+        day = (today - timedelta(days=i)).isoformat()
+        e = scrape_log.get(day)
+        counts = Counter()
+        cpath = CHANGES_DIR / f"{day}.csv"
+        if cpath.exists():
+            with open(cpath, encoding="utf-8-sig") as f:
+                for row in csv.DictReader(f):
+                    counts[row.get("change_type", "")] += 1
+        history.append({
+            "date": day,
+            "collected": e.get("total") if e else None,
+            "new": counts.get("new", 0),
+            "removed": counts.get("removed", 0),
+            "price_changed": counts.get("price_changed", 0),
+        })
+    return history
 
 
 def file_age_hours(path: Path):
@@ -234,8 +303,20 @@ def load_category_breakdown(quality_report):
 # ---------------------------------------------------------------------------
 # Anomaly detection -- the things an analyst would want flagged automatically
 # ---------------------------------------------------------------------------
-def detect_anomalies(latest_report, quality_report, trend, listings_age_hours, all_listings_total, actions_health=None):
+def detect_anomalies(latest_report, quality_report, trend, listings_age_hours, all_listings_total, actions_health=None, last_scrape=None, snapshot_at=None, zero_days=0):
     anomalies = []
+
+    if last_scrape and (last_scrape.get("total") or 0) < MIN_HEALTHY_SCRAPE:
+        since = ""
+        if snapshot_at:
+            d = datetime.fromisoformat(snapshot_at.replace("Z", "+00:00"))
+            since = f" The newest data is from {d.day} {d.strftime('%B')}."
+        anomalies.append({
+            "severity": "error",
+            "message": f"The last scrape ({last_scrape['date']}) collected {last_scrape.get('total') or 0:,} listings"
+                       f" -- no healthy scrape for {zero_days} days.{since}"
+                       " PropertyFinder is answering with a bot challenge page instead of listings.",
+        })
 
     if actions_health:
         # Build a lookup of latest conclusion per workflow
@@ -254,7 +335,7 @@ def detect_anomalies(latest_report, quality_report, trend, listings_age_hours, a
                                f"see {failure['html_url']} for logs.",
                 })
 
-    if listings_age_hours is not None and listings_age_hours > 30:
+    if listings_age_hours is not None and listings_age_hours > 30 and not any(a["severity"] == "error" for a in anomalies):
         anomalies.append({
             "severity": "warning",
             "message": f"Snapshot data is {listings_age_hours:.0f}h old -- the pipeline may not have run on schedule.",
@@ -399,15 +480,18 @@ def load_field_fill_rates():
 # ---------------------------------------------------------------------------
 PIPELINE_STEPS = [
     {"step": "1. Scrape",    "script": "scraper/pf_scraper.py",       "does": "Discovers subcategories, hits the PF API, writes raw JSON to data/raw/"},
-    {"step": "2. Clean",     "script": "scraper/cleaner.py",          "does": "Flattens raw JSON into the 114-column CSV schema in data/latest/"},
+    {"step": "2. Clean",     "script": "scraper/cleaner.py",          "does": "Flattens raw JSON into the 116-column CSV schema in data/latest/"},
     {"step": "3. Compare",   "script": "scraper/comparator.py",       "does": "Diffs today vs. yesterday -- new / removed / price_changed -- updates data/changes/"},
     {"step": "4. Report",    "script": "scraper/reporter.py",         "does": "Builds data/latest_report.json with category + change summaries"},
     {"step": "5. Quality",   "script": "scraper/quality_gate.py",     "does": "Scores completeness per field/category -- writes quality_report.json/.md"},
-    {"step": "6. Dashboard", "script": "scripts/update_dashboard.py", "does": "Generates this page's data.json (runs after Daily Scrape or Timing Study)"},
+    {"step": "6. Archive",   "script": "scripts/r2.py",               "does": "Uploads the day's raw JSON and Parquet to Cloudflare R2 (the archive's only copy)"},
+    {"step": "7. Dashboard", "script": "scripts/update_dashboard.py", "does": "Generates this page's data.json after each Daily Scrape"},
 ]
 
 
 def determine_status(latest_report, quality_report, listings_age_hours, anomalies):
+    if any(a["severity"] == "error" for a in anomalies):
+        return "error"
     if listings_age_hours is not None and listings_age_hours > 48:
         return "error"
     if quality_report:
@@ -434,7 +518,17 @@ def main():
     aging = load_aging_stats()
     categories = load_category_breakdown(quality_report)
     field_fill_rates = load_field_fill_rates()
-    listings_age_hours = file_age_hours(ALL_LISTINGS)
+    snapshot_at = snapshot_scraped_at()
+    listings_age_hours = hours_since(snapshot_at) if snapshot_at else file_age_hours(ALL_LISTINGS)
+    scrape_log = load_scrape_log()
+    last_scrape = scrape_log[max(scrape_log)] if scrape_log else None
+    collection_history = load_collection_history(scrape_log)
+    # calendar days since the last scrape that collected a healthy amount
+    healthy = [d for d, e in scrape_log.items() if (e.get("total") or 0) >= MIN_HEALTHY_SCRAPE]
+    zero_days = 0
+    if healthy:
+        zero_days = (datetime.now(timezone.utc).date()
+                     - datetime.fromisoformat(max(healthy)).date()).days
 
     # Always recount the live snapshot so the headline number is never stale,
     # even if latest_report.json wasn't regenerated this run.
@@ -454,7 +548,8 @@ def main():
             break
 
     actions_health = load_actions_health()
-    anomalies = detect_anomalies(latest_report, quality_report, trend, listings_age_hours, all_listings_total, actions_health)
+    anomalies = detect_anomalies(latest_report, quality_report, trend, listings_age_hours, all_listings_total, actions_health,
+                                 last_scrape, snapshot_at, zero_days)
     status = determine_status(latest_report, quality_report, listings_age_hours, anomalies)
 
     quality_score = None
@@ -470,6 +565,10 @@ def main():
         "status": status,
         "last_run": last_run,
         "data_age_hours": listings_age_hours,
+        "snapshot_at": snapshot_at,
+        "last_scrape": last_scrape,
+        "days_without_data": zero_days,
+        "collection_history": collection_history,
         "quality_score": quality_score,
         "total_listings": all_listings_total,
         "new_listings": today_changes.get("new"),

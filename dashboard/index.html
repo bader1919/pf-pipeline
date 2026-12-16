@@ -1,438 +1,349 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PropertyFinder Pipeline Dashboard</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #1f2937; }
-        .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
-        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        @media (max-width: 800px) { .grid-2 { grid-template-columns: 1fr; } }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PropertyFinder Bahrain collection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
+<style>
+  /* Palette: a Gulf nautical chart. Water, paper, ink, soundings, sandbanks, buoys. */
+  :root {
+    --water: #E4ECE9;
+    --paper: #F4F8F6;
+    --ink:   #16324A;
+    --ink-soft: #4D6577;
+    --rule:  #C5D3CF;
+    --teal:  #2E7470;
+    --sand:  #B8892B;
+    --buoy:  #B8322A;
+    --gap: clamp(12px, 2vh, 24px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Archivo", system-ui, sans-serif;
+    font-variation-settings: "wdth" 100;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    background: var(--water);
+    line-height: 1.4;
+    font-size: 15px;
+  }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
 
-        .status-badge { display: inline-block; padding: 8px 16px; border-radius: 20px; font-weight: bold; margin-bottom: 15px; }
-        .status-healthy { background: #10b981; color: white; }
-        .status-warning { background: #f59e0b; color: white; }
-        .status-error   { background: #ef4444; color: white; }
-        .status-unknown { background: #6b7280; color: white; }
+  .page {
+    height: 100dvh;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: var(--gap) clamp(16px, 3vw, 48px);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 34%);
+    gap: var(--gap);
+    overflow: hidden;
+  }
 
-        .metric { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
-        .metric:last-child { border-bottom: none; }
-        .metric-label { color: #666; }
-        .metric-value { font-weight: bold; }
-        .metric-value.stale { color: #ef4444; }
+  /* ── Status ─────────────────────────────────────────── */
+  header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 48px; align-items: end; }
+  .where { color: var(--ink-soft); font-size: 14px; grid-column: 1 / -1; }
+  h1 {
+    font-variation-settings: "wdth" 125;
+    font-weight: 750;
+    font-size: clamp(28px, 4.6vh, 50px);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+  }
+  h1.bad { color: var(--buoy); }
+  .why { margin-top: 8px; max-width: 72ch; color: var(--ink); }
+  .figures { display: flex; gap: clamp(20px, 3vw, 44px); }
+  .figure dd {
+    font-variation-settings: "wdth" 125;
+    font-weight: 650;
+    font-size: clamp(22px, 3.4vh, 34px);
+    line-height: 1;
+  }
+  .figure dt { font-size: 13px; color: var(--ink-soft); margin-top: 4px; max-width: 13ch; }
+  .figure.bad dd { color: var(--buoy); }
 
-        table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eee; }
-        th { color: #666; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
-        tr:last-child td { border-bottom: none; }
-        td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-        .pos { color: #059669; }
-        .neg { color: #dc2626; }
+  /* ── Collection record (the one bold element) ──────── */
+  .record {
+    background: var(--paper);
+    border-radius: 6px;
+    padding: 16px 20px 10px;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-height: 0;
+  }
+  .record-head { display: flex; justify-content: space-between; gap: 24px; align-items: baseline; flex-wrap: wrap; }
+  h2 { font-size: 16px; font-weight: 650; }
+  .legend { display: flex; gap: 18px; font-size: 13px; color: var(--ink-soft); flex-wrap: wrap; }
+  .key { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; border-radius: 1px; }
+  .key.ok { background: var(--teal); }
+  .key.zero { background: var(--buoy); }
+  .key.none { border: 1.5px dashed var(--ink-soft); }
 
-        .anomaly { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid #eee; align-items: flex-start; }
-        .anomaly:last-child { border-bottom: none; }
-        .anomaly-icon { font-size: 18px; line-height: 1.4; }
-        .anomaly-msg { font-size: 14px; color: #374151; line-height: 1.4; }
-        .sev-warning .anomaly-msg { color: #92400e; }
-        .sev-error .anomaly-msg { color: #991b1b; }
-        .sev-ok .anomaly-msg { color: #065f46; }
+  .plot { position: relative; min-height: 0; margin: 14px 0 0 0; }
+  .days {
+    list-style: none;
+    position: absolute; inset: 0 0 22px 0;
+    display: grid;
+    grid-template-columns: repeat(var(--n, 30), minmax(0, 1fr));
+    gap: clamp(2px, 0.5vw, 8px);
+    align-items: end;
+  }
+  .day { position: relative; height: 100%; display: flex; align-items: flex-end; cursor: default; }
+  .bar { width: 100%; background: var(--teal); border-radius: 2px 2px 0 0; transform-origin: bottom; }
+  .day.zero .bar { background: var(--buoy); height: 4px; border-radius: 1px; }
+  .day.none .bar { height: 100%; border: 1.5px dashed var(--rule); background: transparent; }
+  .day:hover .bar, .day:focus-visible .bar { filter: brightness(0.85); }
+  .day .lbl {
+    position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+    margin-top: 5px; font-size: 12px; color: var(--ink-soft);
+    font-variation-settings: "wdth" 70; white-space: nowrap;
+  }
+  .day .lbl b { font-weight: 650; color: var(--ink); }
+  .floor {
+    position: absolute; left: 0; right: 0; border-top: 1.5px dotted var(--ink-soft); pointer-events: none;
+  }
+  .floor span {
+    position: absolute; right: 0; bottom: 3px; font-size: 12px; color: var(--ink-soft);
+    background: var(--paper); padding-left: 6px; font-variation-settings: "wdth" 70;
+  }
+  .tip {
+    position: absolute; z-index: 2; pointer-events: none;
+    background: var(--ink); color: var(--paper); font-size: 13px;
+    padding: 8px 10px; border-radius: 4px; width: max-content; max-width: 220px;
+    transform: translate(-50%, -100%); margin-top: -8px;
+  }
+  .tip[hidden] { display: none; }
+  .tip strong { display: block; font-weight: 650; }
+  .record-foot { font-size: 13px; color: var(--ink-soft); padding-top: 8px; }
 
-        .step-row { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid #eee; align-items: baseline; }
-        .step-row:last-child { border-bottom: none; }
-        .step-name { font-weight: 600; min-width: 110px; font-size: 13px; color: #4338ca; }
-        .step-script { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #6b7280; min-width: 200px; }
-        .step-does { font-size: 13px; color: #4b5563; }
+  /* ── Supporting row ────────────────────────────────── */
+  .below { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: clamp(16px, 3vw, 48px); min-height: 0; }
+  .below section { min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .notes { list-style: none; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+  .notes li { padding-left: 12px; border-left: 3px solid var(--rule); font-size: 14px; }
+  .notes li.error { border-color: var(--buoy); }
+  .notes li.warning { border-color: var(--sand); }
+  .notes li a { color: inherit; }
 
-        .ah-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; margin-right: 6px; }
-        .ah-good  { background: #d1fae5; color: #065f46; }
-        .ah-noise { background: #e5e7eb; color: #374151; }
-        .ah-bad   { background: #fee2e2; color: #991b1b; }
+  .rows { list-style: none; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+  .row { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 4.2em; gap: 10px; align-items: center; font-size: 14px; }
+  .row .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .track { height: 8px; background: var(--paper); border-radius: 4px; overflow: hidden; }
+  .row .fill { height: 100%; background: var(--teal); border-radius: 4px; }
+  .row .fill.low { background: var(--sand); }
+  .row .num { text-align: right; }
+  .compact .row { font-size: 13px; gap: 8px; }
+  .compact .rows { gap: 3px; }
+  .hint { font-size: 13px; color: var(--ink-soft); }
 
-        .bucket-bar { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
-        .bucket-label { width: 90px; font-size: 13px; color: #4b5563; }
-        .bucket-track { flex: 1; background: #f3f4f6; border-radius: 4px; height: 14px; overflow: hidden; }
-        .bucket-fill { background: #6366f1; height: 100%; }
-        .bucket-count { width: 50px; text-align: right; font-size: 13px; color: #374151; font-variant-numeric: tabular-nums; }
+  .empty { color: var(--ink-soft); font-size: 14px; }
 
-        .action-button { display: inline-block; padding: 10px 20px; margin: 5px 5px 0 0; background: #3b82f6; color: white; text-decoration: none; border-radius: 6px; font-size: 14px; }
-        .action-button:hover { background: #2563eb; }
-
-        .loading { text-align: center; padding: 30px; color: #666; }
-        .error { background: #fef2f2; border: 1px solid #fee2e2; padding: 15px; border-radius: 6px; color: #991b1b; }
-
-        h1 { margin-bottom: 4px; font-size: 24px; }
-        h2 { margin-bottom: 15px; font-size: 16px; }
-        .subtitle { color: #6b7280; font-size: 13px; }
-        .last-updated { text-align: center; color: #999; font-size: 12px; margin-top: 10px; }
-    </style>
+  /* Short desktops: tighten, still one screen */
+  @media (max-height: 760px) and (min-width: 861px) {
+    body { font-size: 14px; }
+    .compact .rows { gap: 1px; }
+    .why { margin-top: 4px; }
+  }
+  /* Narrow screens: one column, the page scrolls */
+  @media (max-width: 860px) {
+    .page { height: auto; overflow: visible; grid-template-rows: auto 300px auto; }
+    header { grid-template-columns: 1fr; }
+    .figures { flex-wrap: wrap; }
+    .below { grid-template-columns: 1fr; }
+    .below section { overflow: visible; }
+    .day .lbl { display: none; }
+    .day.month .lbl, .day:last-child .lbl { display: block; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .bar { animation: rise 600ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i) * 18ms); }
+    @keyframes rise { from { transform: scaleY(0); } }
+  }
+</style>
 </head>
 <body>
-    <div class="container">
-        <div class="card">
-            <h1>🏠 PropertyFinder Bahrain — Pipeline Dashboard</h1>
-            <div class="subtitle">A live, analyst-facing view of data collection, cleaning, and change-tracking health — no GitHub digging required.</div>
-            <div class="last-updated" id="lastUpdated">Loading...</div>
-        </div>
-
-        <div class="card">
-            <div id="statusBadge" class="status-badge status-unknown">Unknown</div>
-            <h2 id="statusText">Checking pipeline status...</h2>
-
-            <div class="grid-2">
-                <div>
-                    <div class="metric"><span class="metric-label">Last Run:</span><span class="metric-value" id="lastRun">Loading...</span></div>
-                    <div class="metric"><span class="metric-label">Snapshot Age:</span><span class="metric-value" id="dataAge">Loading...</span></div>
-                    <div class="metric"><span class="metric-label">Quality Score:</span><span class="metric-value" id="qualityScore">Loading...</span></div>
-                    <div class="metric"><span class="metric-label">Total Listings:</span><span class="metric-value" id="totalListings">Loading...</span></div>
-                </div>
-                <div>
-                    <div class="metric"><span class="metric-label">New (latest run):</span><span class="metric-value" id="newListings">Loading...</span></div>
-                    <div class="metric"><span class="metric-label">Removed (latest run):</span><span class="metric-value" id="removedListings">Loading...</span></div>
-                    <div class="metric"><span class="metric-label">Price changes (latest run):</span><span class="metric-value" id="priceChanged">Loading...</span></div>
-                </div>
-            </div>
-        </div>
-
-        <div class="card">
-            <h2>🔍 Anomalies &amp; things worth checking</h2>
-            <div id="anomalies"><div class="loading">Loading...</div></div>
-        </div>
-
-        <div class="card">
-            <h2>🚦 Pipeline run health (GitHub Actions)</h2>
-            <div id="actionsHealth"><div class="loading">Loading...</div></div>
-        </div>
-
-        <div class="grid-2">
-            <div class="card">
-                <h2>📊 Listings by category</h2>
-                <table id="categoryTable">
-                    <thead><tr><th>Category</th><th class="num">Rows</th><th class="num">Quality</th></tr></thead>
-                    <tbody><tr><td colspan="3" class="loading">Loading...</td></tr></tbody>
-                </table>
-            </div>
-
-            <div class="card">
-                <h2>⏳ Listing aging (days on market before removal)</h2>
-                <div id="agingSummary"><div class="loading">Loading...</div></div>
-            </div>
-        </div>
-
-        <div class="card">
-            <h2>📈 Daily change trend (last 14 days)</h2>
-            <table id="trendTable">
-                <thead><tr><th>Date</th><th class="num">New</th><th class="num">Removed</th><th class="num">Price Δ</th><th class="num">Total</th></tr></thead>
-                <tbody><tr><td colspan="5" class="loading">Loading...</td></tr></tbody>
-            </table>
-        </div>
-
-        <div class="card">
-            <h2>🔬 Field fill rates (data completeness per column group)</h2>
-            <p style="color:#888;font-size:0.85em;margin:0 0 10px">Shows % of listings where each field is populated. Gaps below 80% are highlighted. Use this to spot schema mismatches or API changes early.</p>
-            <div id="fieldFillRates"><div class="loading">Loading...</div></div>
-        </div>
-
-        <div class="card">
-            <h2>⚙️ Pipeline steps (what runs, in order)</h2>
-            <div id="pipelineSteps"><div class="loading">Loading...</div></div>
-        </div>
-
-        <div class="card">
-            <h2>🔗 Quick Actions</h2>
-            <div>
-                <a href="https://github.com/bader1919/pf-pipeline/actions" target="_blank" class="action-button">View GitHub Actions</a>
-                <a href="https://github.com/bader1919/pf-pipeline/tree/master/data/latest" target="_blank" class="action-button">View Latest Data</a>
-                <a href="https://github.com/bader1919/pf-pipeline/blob/master/data/latest/quality_report.md" target="_blank" class="action-button">Quality Report</a>
-                <a href="https://github.com/bader1919/pf-pipeline/tree/master/data/changes" target="_blank" class="action-button">Change Logs</a>
-                <a href="https://github.com/bader1919/pf-pipeline/actions/workflows/daily_scrape.yml" target="_blank" class="action-button">Run Pipeline Now</a>
-            </div>
-        </div>
-
-        <div class="last-updated">Dashboard regenerates automatically after every Daily Scrape / Timing Study run · auto-refreshes every 5 minutes</div>
+<div class="page">
+  <header>
+    <p class="where">PropertyFinder Bahrain, daily listing collection</p>
+    <div>
+      <h1 id="headline">Loading the latest run…</h1>
+      <p class="why" id="why"></p>
     </div>
+    <dl class="figures" id="figures"></dl>
+  </header>
 
-    <script>
-        function formatTime(timestamp) {
-            if (!timestamp) return 'Unknown';
-            const date = new Date(timestamp);
-            const diffMs = new Date() - date;
-            const diffMins = Math.floor(diffMs / 60000);
-            const diffHours = Math.floor(diffMins / 60);
-            const diffDays = Math.floor(diffHours / 24);
-            if (diffMins < 60) return `${diffMins}m ago`;
-            if (diffHours < 24) return `${diffHours}h ago`;
-            return `${diffDays}d ago`;
-        }
+  <main class="record" aria-labelledby="record-title">
+    <div class="record-head">
+      <h2 id="record-title">Listings collected each day, last 30 days</h2>
+      <div class="legend" aria-hidden="true">
+        <span><i class="key ok"></i>Collected</span>
+        <span><i class="key zero"></i>Collected nothing</span>
+        <span><i class="key none"></i>No run</span>
+      </div>
+    </div>
+    <div class="plot" id="plot">
+      <ol class="days" id="days"></ol>
+      <div class="floor" id="floor"><span>Healthy minimum, 20,000</span></div>
+      <div class="tip" id="tip" role="status" hidden></div>
+    </div>
+    <p class="record-foot" id="record-foot">Hover or tab through the days for new, removed and price-changed counts.</p>
+  </main>
 
-        function formatDate(timestamp) {
-            if (!timestamp) return 'Unknown';
-            return new Date(timestamp).toLocaleString();
-        }
+  <div class="below">
+    <section aria-labelledby="notes-title">
+      <h2 id="notes-title">What needs attention</h2>
+      <ul class="notes" id="notes"></ul>
+    </section>
+    <section aria-labelledby="cat-title">
+      <h2 id="cat-title">Newest data by category</h2>
+      <ul class="rows" id="cats"></ul>
+      <p class="hint" id="cat-hint"></p>
+    </section>
+    <section class="compact" aria-labelledby="fill-title">
+      <h2 id="fill-title">How complete the fields are</h2>
+      <ul class="rows" id="fill"></ul>
+    </section>
+  </div>
+</div>
 
-        function getStatusClass(status) {
-            switch ((status || '').toLowerCase()) {
-                case 'healthy': case 'pass': case 'success': return 'status-healthy';
-                case 'warning': return 'status-warning';
-                case 'error': case 'fail': case 'failure': return 'status-error';
-                default: return 'status-unknown';
-            }
-        }
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => n == null ? "–" : Number(n).toLocaleString("en-GB");
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const dayMonth = iso => { const d = new Date(iso); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`; };
+const shortDate = iso => { const d = new Date(iso); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0,3)}`; };
+const FLOOR = 20000;
+const CAT_NAMES = {
+  residential_rent: "Homes for rent", residential_sale: "Homes for sale",
+  commercial_rent: "Commercial for rent", commercial_sale: "Commercial for sale",
+  new_projects: "New projects",
+};
 
-        function severityIcon(sev) {
-            switch (sev) {
-                case 'ok': return '✅';
-                case 'info': return 'ℹ️';
-                case 'warning': return '⚠️';
-                case 'error': return '❌';
-                default: return '•';
-            }
-        }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function linkify(s) { return esc(s.replace(/ -- /g, ", ")).replace(/(https:\/\/[^\s)]+)/g, '<a href="$1">run logs</a>'); }
 
-        function fmtNum(n) {
-            return (n === null || n === undefined) ? 'N/A' : n.toLocaleString();
-        }
+function renderHeader(d) {
+  const last = d.last_scrape || {};
+  const broken = d.status === "error";
+  const h = $("headline");
+  if (broken && d.snapshot_at && d.days_without_data > 0) {
+    h.textContent = `No new listings since ${dayMonth(d.snapshot_at)}.`;
+    h.classList.add("bad");
+  } else if (broken) {
+    h.textContent = "The last run needs a look.";
+    h.classList.add("bad");
+  } else {
+    h.textContent = `${fmt(last.total ?? d.total_listings)} listings collected on ${dayMonth(last.scraped_at || d.snapshot_at)}.`;
+  }
+  const lead = (d.anomalies || []).find(a => a.severity === "error");
+  $("why").innerHTML = lead
+    ? linkify(lead.message.replace(/^.*?--\s*/, "").replace(/^\w/, c => c.toUpperCase()))
+    : `The newest data was scraped ${Math.round(d.data_age_hours)} hours ago and passed the quality check.`;
 
-        function deltaSpan(n) {
-            if (n === null || n === undefined) return 'N/A';
-            const cls = n > 0 ? 'pos' : (n < 0 ? 'neg' : '');
-            const sign = n > 0 ? '+' : '';
-            return `<span class="${cls}">${sign}${n.toLocaleString()}</span>`;
-        }
+  const figs = [
+    { v: fmt(last.total), t: `collected by the last run, ${shortDate(last.scraped_at || d.dashboard_updated)}`, bad: (last.total || 0) < FLOOR },
+    { v: fmt(d.days_without_data), t: "days without new data", bad: d.days_without_data > 1 },
+    { v: fmt(d.total_listings), t: `listings in the newest data`, bad: false },
+  ];
+  $("figures").innerHTML = figs.map(f =>
+    `<div class="figure${f.bad ? " bad" : ""}"><dd>${f.v}</dd><dt>${esc(f.t)}</dt></div>`).join("");
+}
 
-        function renderAnomalies(anomalies) {
-            const el = document.getElementById('anomalies');
-            if (!anomalies || !anomalies.length) {
-                el.innerHTML = '<div class="loading">No anomaly data available.</div>';
-                return;
-            }
-            el.innerHTML = anomalies.map(a => `
-                <div class="anomaly sev-${a.severity}">
-                    <span class="anomaly-icon">${severityIcon(a.severity)}</span>
-                    <span class="anomaly-msg">${a.message}</span>
-                </div>
-            `).join('');
-        }
+function renderRecord(d) {
+  const hist = d.collection_history || [];
+  const top = Math.max(FLOOR * 1.5, ...hist.map(h => h.collected || 0));
+  const days = $("days");
+  days.style.setProperty("--n", hist.length);
+  days.innerHTML = hist.map((h, i) => {
+    const kind = h.collected == null ? "none" : h.collected < 1 ? "zero" : "ok";
+    const date = new Date(h.date);
+    const first = i === 0 || date.getUTCDate() === 1;
+    const lbl = first ? `<b>${MONTHS[date.getUTCMonth()].slice(0,3)}</b> ${date.getUTCDate()}` : date.getUTCDate();
+    const height = kind === "ok" ? `height:${(h.collected / top * 100).toFixed(1)}%` : "";
+    const say = kind === "none" ? "no run" : `${fmt(h.collected)} listings collected`;
+    return `<li class="day ${kind}${first ? " month" : ""}" tabindex="0" data-i="${i}"
+      aria-label="${dayMonth(h.date)}: ${say}"><div class="bar" style="${height};--i:${i}"></div>
+      <span class="lbl" aria-hidden="true">${lbl}</span></li>`;
+  }).join("");
+  // dotted line at the healthy minimum
+  const plotH = $("plot").clientHeight - 22;
+  $("floor").style.top = `${plotH - plotH * FLOOR / top}px`;
 
-        function renderCategories(categories) {
-            const tbody = document.querySelector('#categoryTable tbody');
-            if (!categories || !categories.length) {
-                tbody.innerHTML = '<tr><td colspan="3" class="loading">No category data available.</td></tr>';
-                return;
-            }
-            tbody.innerHTML = categories.map(c => `
-                <tr>
-                    <td>${c.category}</td>
-                    <td class="num">${fmtNum(c.rows)}</td>
-                    <td class="num">${c.quality_score != null ? c.quality_score + '%' : 'N/A'}</td>
-                </tr>
-            `).join('');
-        }
+  const tip = $("tip");
+  const show = el => {
+    const h = hist[el.dataset.i];
+    const lines = h.collected == null ? "The pipeline did not run."
+      : h.collected < 1 ? "Collected nothing. The site sent a bot check."
+      : `${fmt(h.new)} new, ${fmt(h.removed)} removed, ${fmt(h.price_changed)} price changes`;
+    tip.innerHTML = `<strong>${dayMonth(h.date)}: ${h.collected == null ? "no run" : fmt(h.collected) + " listings"}</strong>${lines}`;
+    const pr = $("plot").getBoundingClientRect(), r = el.getBoundingClientRect();
+    const bar = el.querySelector(".bar").getBoundingClientRect();
+    const x = Math.min(Math.max(r.left + r.width / 2 - pr.left, 110), pr.width - 110);
+    tip.style.left = `${x}px`;
+    tip.style.top = `${Math.max(bar.top - pr.top, 70)}px`;
+    tip.hidden = false;
+  };
+  days.querySelectorAll(".day").forEach(el => {
+    el.addEventListener("mouseenter", () => show(el));
+    el.addEventListener("focus", () => show(el));
+    el.addEventListener("mouseleave", () => { tip.hidden = true; });
+    el.addEventListener("blur", () => { tip.hidden = true; });
+  });
+  const ok = hist.filter(h => (h.collected || 0) >= FLOOR).length;
+  const runs = hist.filter(h => h.collected != null).length;
+  $("record-foot").textContent =
+    `${ok} of ${runs} runs in these 30 days collected a healthy amount. Hover or tab through the days for details.`;
+}
 
-        function renderTrend(trend) {
-            const tbody = document.querySelector('#trendTable tbody');
-            if (!trend || !trend.length) {
-                tbody.innerHTML = '<tr><td colspan="5" class="loading">No change-trend data available yet.</td></tr>';
-                return;
-            }
-            tbody.innerHTML = trend.slice().reverse().map(d => `
-                <tr>
-                    <td>${d.date}</td>
-                    <td class="num pos">+${fmtNum(d.new)}</td>
-                    <td class="num neg">−${fmtNum(d.removed)}</td>
-                    <td class="num">${fmtNum(d.price_changed)}</td>
-                    <td class="num">${fmtNum(d.total)}</td>
-                </tr>
-            `).join('');
-        }
+function renderNotes(d) {
+  const down = (d.anomalies || []).some(a => a.severity === "error");
+  // while nothing is being collected, "categories returned 0" is the same outage said again
+  const list = (d.anomalies || []).filter(a => !(down && /returned 0 records/.test(a.message)));
+  const ordered = [...list].sort((a, b) => ["error","warning","info"].indexOf(a.severity) - ["error","warning","info"].indexOf(b.severity));
+  // the lead error already sits in the headline; show its next step instead
+  const notes = ordered.map(a => a.severity === "error"
+    ? { severity: "error", message: "Daily runs finish green even when nothing is collected. Fix the scraper's access first, then add a check that fails the run below 20,000 listings." }
+    : a);
+  $("notes").innerHTML = notes.length
+    ? notes.slice(0, 4).map(a => `<li class="${a.severity}">${linkify(a.message)}</li>`).join("")
+    : `<li>Nothing to check. The last run collected and cleaned a full day.</li>`;
+}
 
-        function renderAging(aging) {
-            const el = document.getElementById('agingSummary');
-            if (!aging) {
-                el.innerHTML = '<div class="loading">No aging data available yet (needs "removed" listings with days_on_market).</div>';
-                return;
-            }
-            const order = ['same_day', '1-7_days', '8-30_days', '31-90_days', '90+_days'];
-            const labels = {same_day: 'Same day', '1-7_days': '1–7 days', '8-30_days': '8–30 days', '31-90_days': '31–90 days', '90+_days': '90+ days'};
-            const dist = aging.distribution || {};
-            const max = Math.max(1, ...Object.values(dist));
-            const bars = order.filter(k => dist[k] !== undefined).map(k => `
-                <div class="bucket-bar">
-                    <span class="bucket-label">${labels[k]}</span>
-                    <span class="bucket-track"><span class="bucket-fill" style="width:${(dist[k] / max * 100).toFixed(0)}%"></span></span>
-                    <span class="bucket-count">${fmtNum(dist[k])}</span>
-                </div>
-            `).join('');
+function renderCategories(d) {
+  const cats = (d.categories || []).filter(c => CAT_NAMES[c.category]);
+  const max = Math.max(...cats.map(c => c.rows), 1);
+  $("cats").innerHTML = cats.map(c => `<li class="row"><span class="name">${CAT_NAMES[c.category]}</span>
+    <span class="track"><span class="fill" style="display:block;width:${(c.rows / max * 100).toFixed(1)}%"></span></span>
+    <span class="num">${fmt(c.rows)}</span></li>`).join("") || `<li class="empty">No category data yet.</li>`;
+  if (d.snapshot_at) $("cat-hint").textContent = `Scraped ${dayMonth(d.snapshot_at)}.`;
+}
 
-            const byCat = Object.entries(aging.by_category_avg || {})
-                .map(([cat, avg]) => `<span class="metric-label">${cat || 'unknown'}:</span> <span class="metric-value">${avg}d</span>`)
-                .join(' &nbsp;·&nbsp; ');
+function renderFill(d) {
+  const groups = (d.field_fill_rates && d.field_fill_rates.groups) || {};
+  const rows = Object.entries(groups).map(([name, fields]) => {
+    const f = fields.filter(x => x.present_in_schema !== false);
+    const pct = f.length ? f.reduce((s, x) => s + x.fill_pct, 0) / f.length : 0;
+    return { name, pct };
+  });
+  $("fill").innerHTML = rows.map(r => `<li class="row" title="Average fill across the ${esc(r.name.toLowerCase())} fields">
+    <span class="name">${esc(r.name)}</span>
+    <span class="track"><span class="fill${r.pct < 50 ? " low" : ""}" style="display:block;width:${r.pct.toFixed(1)}%"></span></span>
+    <span class="num">${Math.round(r.pct)}%</span></li>`).join("") || `<li class="empty">No field data yet.</li>`;
+}
 
-            el.innerHTML = `
-                <div class="metric"><span class="metric-label">Sample size (removed listings):</span><span class="metric-value">${fmtNum(aging.sample_size)}</span></div>
-                <div class="metric"><span class="metric-label">Average days on market:</span><span class="metric-value">${aging.avg_days_on_market}d</span></div>
-                <div class="metric"><span class="metric-label">Median days on market:</span><span class="metric-value">${aging.median_days_on_market}d</span></div>
-                <div class="metric"><span class="metric-label">Longest observed:</span><span class="metric-value">${aging.max_days_on_market}d</span></div>
-                <div style="margin-top:14px">${bars}</div>
-                ${byCat ? `<div style="margin-top:12px;font-size:13px">${byCat}</div>` : ''}
-            `;
-        }
-
-        function renderPipelineSteps(steps) {
-            const el = document.getElementById('pipelineSteps');
-            if (!steps || !steps.length) {
-                el.innerHTML = '<div class="loading">No pipeline-step data available.</div>';
-                return;
-            }
-            el.innerHTML = steps.map(s => `
-                <div class="step-row">
-                    <span class="step-name">${s.step}</span>
-                    <span class="step-script">${s.script}</span>
-                    <span class="step-does">${s.does}</span>
-                </div>
-            `).join('');
-        }
-
-        function renderActionsHealth(health) {
-            const el = document.getElementById('actionsHealth');
-            if (!health || !health.workflows || !health.workflows.length) {
-                el.innerHTML = '<div class="loading">No GitHub Actions data available (API unreachable when this was generated).</div>';
-                return;
-            }
-            const rows = health.workflows.map(w => {
-                let line;
-                if (w.real_failures_recent > 0) {
-                    line = `<span class="ah-badge ah-bad">⚠️ ${w.real_failures_recent} real failure(s)</span>`;
-                } else if (w.cosmetic_red_recent > 0) {
-                    line = `<span class="ah-badge ah-noise">ℹ️ ${w.cosmetic_red_recent} red but harmless</span>`;
-                } else {
-                    line = `<span class="ah-badge ah-good">✅ all clear</span>`;
-                }
-                return `
-                    <div class="step-row">
-                        <span class="step-name">${w.name}</span>
-                        <span class="step-script">last: ${w.last_conclusion || w.last_status || 'unknown'} · ${formatTime(w.last_run_at)}</span>
-                        <span class="step-does">${line}${w.note ? ' — ' + w.note : ''}</span>
-                    </div>
-                `;
-            }).join('');
-
-            const failureLinks = (health.real_failure_details || []).map(f => `
-                <div class="anomaly sev-warning">
-                    <span class="anomaly-icon">⚠️</span>
-                    <span class="anomaly-msg">'${f.workflow}'${f.failed_step ? ` failed at step "${f.failed_step}"` : ' failed'}
-                        (${formatTime(f.ran_at)}) — <a href="${f.html_url}" target="_blank">view logs</a></span>
-                </div>
-            `).join('');
-
-            el.innerHTML = rows + failureLinks;
-        }
-
-        function renderFieldFillRates(fillData) {
-            const el = document.getElementById('fieldFillRates');
-            if (!fillData || !fillData.groups) {
-                el.innerHTML = '<div class="loading">No field fill data available yet.</div>';
-                return;
-            }
-
-            const barColor = pct => pct >= 90 ? '#27ae60' : pct >= 60 ? '#e67e22' : '#e74c3c';
-
-            let html = `<p style="color:#aaa;font-size:0.82em;margin-bottom:12px">Based on ${(fillData.row_count||0).toLocaleString()} listings</p>`;
-
-            if (fillData.gaps && fillData.gaps.length) {
-                html += `<div class="anomaly sev-warning" style="margin-bottom:14px">
-                    <span class="anomaly-icon">⚠️</span>
-                    <span class="anomaly-msg"><strong>Gaps detected</strong> — fields below 50% fill (may indicate schema mismatch or API change):
-                    ${fillData.gaps.map(g => `<code>${g.field}</code> ${g.fill_pct}%`).join(' · ')}</span>
-                </div>`;
-            } else {
-                html += `<div class="anomaly sev-ok" style="margin-bottom:14px">
-                    <span class="anomaly-icon">✅</span>
-                    <span class="anomaly-msg">No critical gaps detected — all tracked fields are above 50% fill.</span>
-                </div>`;
-            }
-
-            for (const [group, fields] of Object.entries(fillData.groups)) {
-                html += `<div style="margin-bottom:16px">
-                    <div style="font-weight:600;color:#ccc;margin-bottom:6px">${group}</div>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px">`;
-                for (const f of fields) {
-                    const pct = f.present_in_schema ? f.fill_pct : null;
-                    if (pct === null) {
-                        html += `<div style="font-size:0.8em;color:#666;padding:4px 8px">
-                            <code>${f.field}</code> <span style="color:#555">not in schema</span></div>`;
-                    } else {
-                        const color = barColor(pct);
-                        html += `<div style="font-size:0.8em;padding:4px 8px;border-radius:4px;background:#1a1a2e">
-                            <div style="display:flex;justify-content:space-between;margin-bottom:3px">
-                                <code style="color:#ccc">${f.field}</code>
-                                <span style="color:${color};font-weight:600">${pct}%</span>
-                            </div>
-                            <div style="background:#2a2a3e;border-radius:2px;height:4px">
-                                <div style="background:${color};width:${pct}%;height:4px;border-radius:2px"></div>
-                            </div>
-                        </div>`;
-                    }
-                }
-                html += `</div></div>`;
-            }
-            el.innerHTML = html;
-        }
-
-        async function loadDashboard() {
-            try {
-                const response = await fetch('data.json?_=' + Date.now());
-                const data = await response.json();
-
-                const statusBadge = document.getElementById('statusBadge');
-                statusBadge.className = `status-badge ${getStatusClass(data.status)}`;
-                statusBadge.textContent = (data.status || 'unknown').toUpperCase();
-
-                document.getElementById('statusText').textContent =
-                    data.status === 'healthy' ? '✨ Pipeline is running smoothly' :
-                    data.status === 'warning' ? '⚠️ Running, but a few things need attention (see Anomalies below)' :
-                    data.status === 'error'   ? '❌ Pipeline has problems — see Anomalies below' :
-                    'Status unknown — check Anomalies and GitHub Actions';
-
-                document.getElementById('lastRun').textContent = `${formatDate(data.last_run)} (${formatTime(data.last_run)})`;
-
-                const ageEl = document.getElementById('dataAge');
-                if (data.data_age_hours != null) {
-                    ageEl.textContent = `${data.data_age_hours}h old`;
-                    ageEl.className = 'metric-value' + (data.data_age_hours > 30 ? ' stale' : '');
-                } else {
-                    ageEl.textContent = 'N/A';
-                }
-
-                document.getElementById('qualityScore').textContent =
-                    (data.quality_score != null) ? (typeof data.quality_score === 'number' ? data.quality_score + '%' : data.quality_score) : 'N/A';
-                document.getElementById('totalListings').textContent = fmtNum(data.total_listings);
-                document.getElementById('newListings').innerHTML = deltaSpan(data.new_listings);
-                document.getElementById('removedListings').innerHTML = data.removed_listings != null ? `<span class="neg">−${data.removed_listings.toLocaleString()}</span>` : 'N/A';
-                document.getElementById('priceChanged').textContent = fmtNum(data.price_changed_listings);
-
-                document.getElementById('lastUpdated').textContent = `Dashboard data generated: ${formatDate(data.dashboard_updated)} (${formatTime(data.dashboard_updated)})`;
-
-                renderAnomalies(data.anomalies);
-                renderCategories(data.categories);
-                renderTrend(data.change_trend);
-                renderAging(data.aging);
-                renderActionsHealth(data.actions_health);
-                renderFieldFillRates(data.field_fill_rates);
-                renderPipelineSteps(data.pipeline_steps);
-
-            } catch (error) {
-                console.error('Failed to load dashboard data:', error);
-                document.getElementById('statusText').innerHTML =
-                    '<div class="error">Failed to load pipeline data. Please check if GitHub Actions are running and that data.json exists.</div>';
-                document.getElementById('lastUpdated').textContent = 'Error loading data';
-            }
-        }
-
-        loadDashboard();
-        setInterval(loadDashboard, 5 * 60 * 1000);
-    </script>
+fetch("data.json", { cache: "no-store" })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(d => {
+    renderHeader(d); renderRecord(d); renderNotes(d); renderCategories(d); renderFill(d);
+    addEventListener("resize", () => renderRecord(d));
+  })
+  .catch(() => {
+    $("headline").textContent = "The dashboard data did not load.";
+    $("why").textContent = "dashboard/data.json is missing or unreadable. Run the Update Pipeline Dashboard workflow to rebuild it.";
+  });
+</script>
 </body>
 </html>
