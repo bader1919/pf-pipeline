@@ -14,11 +14,16 @@ Fetching (AWS WAF):
   browser + context (Playwright), reused across all 6 categories:
   - page.goto(url), then wait for script#__NEXT_DATA__ to attach: by then the
     WAF challenge has run and the aws-waf-token cookie is set.
-  - Pagination first tries Next.js /_next/data/<buildId>/...json through
-    context.request (same cookies, no rendering) and falls back to page.goto
-    when that returns no JSON. The site currently refuses /_next/data (403,
-    even for its own router), so the JSON path switches itself off for the
-    run after the first refusal.
+  - After that first browser load, pages are plain HTTP GETs through
+    context.request (same cookies, no rendering), tried in order:
+      1. Next.js /_next/data/<buildId>/...json -- PF currently refuses it (403,
+         even for its own router), so it switches itself off for the run;
+      2. the page HTML itself, __NEXT_DATA__ read from the <script> tag
+         (~1s per page instead of ~3-6s rendered).
+    A request answered with `x-amzn-waf-action: challenge` (token expired)
+    triggers one page.goto to refresh the cookie, then one retry. Any other
+    failure falls back to page.goto for that page; a fast path that fails
+    MAX_REQUEST_FAILURES times in a row is switched off for the run.
   - Cookies are saved to data/waf_state.json and loaded on the next start.
   - No CAPTCHA solving: a CAPTCHA, or a 403 that survives one retry in a fresh
     context, stops the run with a clear error and a non-zero exit.
@@ -93,14 +98,20 @@ REQUEST_DELAY_MAX = 2.0
 # Browser timeouts (ms). Bounded so a stuck challenge can never hang the run.
 NAV_TIMEOUT_MS = 60_000         # page.goto
 NEXT_DATA_TIMEOUT_MS = 45_000   # WAF challenge + render until __NEXT_DATA__ attaches
-REQUEST_TIMEOUT_MS = 30_000     # context.request.get for /_next/data JSON
+REQUEST_TIMEOUT_MS = 30_000     # context.request.get (/_next/data JSON or page HTML)
 
 NEXT_DATA_SELECTOR = "script#__NEXT_DATA__"
 WAF_HEADER = "x-amzn-waf-action"
 # Not needed to read __NEXT_DATA__; blocking them keeps each page load light.
 BLOCKED_RESOURCE_TYPES = {"image", "media", "font"}
-# /_next/data is switched off for the run after this many refusals in a row.
-MAX_JSON_FAILURES = 3
+# A request fast path is switched off for the run after this many failures in a row.
+MAX_REQUEST_FAILURES = 3
+# Fast paths tried in order before falling back to rendering the page.
+REQUEST_TIERS = ("json", "html")
+TIER_LABELS = {"json": "/_next/data", "html": "page HTML request"}
+
+NEXT_DATA_RE = re.compile(
+    r'<script id="__NEXT_DATA__" type="application/json"[^>]*>(.*?)</script>', re.DOTALL)
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
 RAW_DIR = os.path.join(DATA_DIR, "raw")
@@ -158,10 +169,10 @@ class PFBrowser:
         # PF runs several Next.js apps (search, new-projects, find-agent), each
         # with its own buildId and assetPrefix: track them per page path.
         self.builds = {}               # url path -> (buildId, assetPrefix)
-        self.json_enabled = True       # /_next/data via context.request
-        self._json_failures = 0
-        self._json_ever_worked = False
-        self._state_saved = False
+        self.enabled = {tier: True for tier in REQUEST_TIERS}   # request fast paths
+        self._failures = {tier: 0 for tier in REQUEST_TIERS}
+        self.fetches = {"json": 0, "html": 0, "browser": 0}      # pages per method, logged on close
+        self._state_saved = False      # set by the first successful page.goto
         self._last_done = None         # monotonic time the previous request finished
         self._doc_status = None        # last main-document response (challenge reloads included)
         self._doc_waf = None
@@ -219,6 +230,8 @@ class PFBrowser:
         os.replace(tmp, self.state_path)
 
     def close(self):
+        safe_print("  Pages fetched: " + ", ".join(
+            f"{n} via {TIER_LABELS.get(k, 'browser page load')}" for k, n in self.fetches.items()))
         try:
             if self.context is not None:
                 try:
@@ -283,71 +296,105 @@ class PFBrowser:
             except json.JSONDecodeError:
                 next_data = {}
             self._remember_build(url, next_data)
+            self.fetches["browser"] += 1
             if not self._state_saved:
                 self.save_state()   # keep the fresh aws-waf-token even if the run dies later
                 self._state_saved = True
             return next_data, html
         raise AssertionError("unreachable")
 
-    def _request_json(self, url: str):
-        """GET /_next/data for a page. Returns (normalized next_data | None, waf action)."""
-        build_id, asset_prefix = self.builds[urlparse(url).path]
-        data_url = build_next_data_url(url, build_id, asset_prefix)
-        self._throttle()
-        try:
-            resp = self.context.request.get(
-                data_url, headers={"x-nextjs-data": "1", "referer": url},
-                timeout=REQUEST_TIMEOUT_MS, fail_on_status_code=False)
-        except PlaywrightError as exc:
-            safe_print(f"    /_next/data request failed for {url}: {exc}")
-            return None, None
-        finally:
-            self._last_done = time.monotonic()
-        waf = resp.headers.get(WAF_HEADER)
-        if resp.status == 200 and "json" in (resp.headers.get("content-type") or ""):
+    def _parse(self, tier: str, url: str, resp):
+        """__NEXT_DATA__-shaped dict from a 200 response, or None."""
+        if tier == "json":
+            if "json" not in (resp.headers.get("content-type") or ""):
+                return None
             try:
                 payload = resp.json()
             except ValueError:
-                payload = None
-            if isinstance(payload, dict) and isinstance(payload.get("pageProps"), dict):
-                return normalize_next_data(payload, build_id), waf
-        if waf not in ("challenge", "captcha"):
-            self._json_failures += 1
-            if self._json_failures >= MAX_JSON_FAILURES or not self._json_ever_worked:
-                self.json_enabled = False
-                safe_print(f"    /_next/data answered HTTP {resp.status} "
-                           f"({resp.headers.get('content-type')}) -- paginating via page "
-                           f"navigation for the rest of the run")
-        return None, waf
+                return None
+            if not (isinstance(payload, dict) and isinstance(payload.get("pageProps"), dict)):
+                return None
+            return normalize_next_data(payload, self.builds[urlparse(url).path][0])
+        match = NEXT_DATA_RE.search(resp.text())
+        if not match:
+            return None
+        try:
+            next_data = json.loads(match.group(1))
+        except json.JSONDecodeError:
+            return None
+        if not isinstance(next_data, dict) or "props" not in next_data:
+            return None
+        self._remember_build(url, next_data)
+        return next_data
 
-    def fetch_next_data(self, url: str) -> dict:
-        """
-        __NEXT_DATA__-shaped dict for a page: /_next/data JSON via context.request
-        when the site serves it, page.goto otherwise.
-        """
-        if not (self.json_enabled and urlparse(url).path in self.builds):
-            return self.navigate(url)[0]   # first page of a path: learn its buildId
+    def _request(self, tier: str, url: str):
+        """One context.request GET for a page. Returns (next_data | None, waf action)."""
+        if tier == "json":
+            build_id, asset_prefix = self.builds[urlparse(url).path]
+            target = build_next_data_url(url, build_id, asset_prefix)
+            headers = {"x-nextjs-data": "1", "referer": url}
+        else:
+            target, headers = url, None
+        self._throttle()
+        resp = None
+        try:
+            resp = self.context.request.get(target, headers=headers,
+                                            timeout=REQUEST_TIMEOUT_MS, fail_on_status_code=False)
+            status, waf = resp.status, resp.headers.get(WAF_HEADER)
+            data = self._parse(tier, url, resp) if status == 200 else None
+            detail = f"HTTP {status} ({resp.headers.get('content-type')})"
+        except PlaywrightError as exc:
+            data, waf, detail = None, None, f"request error: {exc}"
+        finally:
+            if resp is not None:
+                resp.dispose()   # bodies otherwise stay in memory until the context closes
+            self._last_done = time.monotonic()
+        if data is not None:
+            self._failures[tier] = 0
+            self.fetches[tier] += 1
+        elif waf not in ("challenge", "captcha"):
+            self._failures[tier] += 1
+            if self._failures[tier] >= MAX_REQUEST_FAILURES:
+                self.enabled[tier] = False
+                safe_print(f"    {TIER_LABELS[tier]} failed {MAX_REQUEST_FAILURES}x in a row "
+                           f"(last: {detail}) -- switched off for the rest of the run")
+        return data, waf
 
-        data, waf = self._request_json(url)
+    def _fetch_via_request(self, tier: str, url: str):
+        """Fast path with the WAF rules applied. Returns next_data or None (caller falls back)."""
+        data, waf = self._request(tier, url)
         if waf == "captcha":
-            raise WafBlockedError(f"AWS WAF CAPTCHA on /_next/data for {url} -- "
+            raise WafBlockedError(f"AWS WAF CAPTCHA on {TIER_LABELS[tier]} for {url} -- "
                                   "not solved automatically; stopping")
         if waf == "challenge":
             # aws-waf-token expired mid-run: one real navigation re-runs the
-            # challenge, then retry the JSON request once.
+            # challenge, then retry the request once.
             safe_print(f"    {WAF_HEADER}: challenge for {url} -- refreshing the WAF token via page navigation")
             navigated, _ = self.navigate(url)
             self.save_state()
-            data, waf = self._request_json(url)
+            data, waf = self._request(tier, url)
             if data is None:
                 if waf == "captcha":
-                    raise WafBlockedError(f"AWS WAF CAPTCHA on /_next/data for {url} -- "
+                    raise WafBlockedError(f"AWS WAF CAPTCHA on {TIER_LABELS[tier]} for {url} -- "
                                           "not solved automatically; stopping")
                 return navigated
-        if data is not None:
-            self._json_failures = 0
-            self._json_ever_worked = True
-            return data
+        return data
+
+    def fetch_next_data(self, url: str) -> dict:
+        """
+        __NEXT_DATA__-shaped dict for a page: plain HTTP via context.request
+        when the site serves it, a rendered page.goto otherwise. The run's
+        first page always goes through the browser so the WAF challenge runs.
+        """
+        if self._state_saved:
+            for tier in REQUEST_TIERS:
+                if not self.enabled[tier]:
+                    continue
+                if tier == "json" and urlparse(url).path not in self.builds:
+                    continue   # buildId for this Next.js app not known yet
+                data = self._fetch_via_request(tier, url)
+                if data is not None:
+                    return data
         return self.navigate(url)[0]
 
 

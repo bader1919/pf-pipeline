@@ -7,18 +7,20 @@ description: Use when working with the PropertyFinder Bahrain real estate data p
 
 ## Overview
 
-Bahrain real estate market intelligence pipeline with 5 stages producing 24,600+ listings at 100% data quality.
+Bahrain real estate market intelligence pipeline producing ~25-26k listings (+ ~375 agents, ~21 new projects) per day.
 
-**Stages:** scrape → clean → compare → quality gate → report
+**Stages:** scrape → clean → compare → report → quality gate → archive → R2 upload → commit → dashboard
 
-**Current Status:** Timing study running (June 2-9, 2026), daily scrape paused.
+**Full agent guidance:** `AGENTS.md` (single source of truth; `CLAUDE.md` only imports it).
 
 ## Architecture
 
 ```
 1. SCRAPE (pf_scraper.py)
-   ├─ Discovery: Find subcategory URLs dynamically
-   ├─ Scrape: 4 workers, rate limited (0.5s + 0.5s jitter)
+   ├─ Discovery: Find subcategory URLs dynamically (price-range split fallback)
+   ├─ Fetch: Playwright hybrid -- browser passes the AWS WAF challenge, then
+   │         plain HTTP via context.request with its cookies (1-2s apart, sequential)
+   ├─ Gate: any failed/empty category -> no raw file, exit 1
    └─ Output: Raw JSON (data/raw/)
 
 2. CLEAN (cleaner.py)
@@ -41,7 +43,7 @@ Bahrain real estate market intelligence pipeline with 5 stages producing 24,600+
    └─ Output: latest_report.json
 ```
 
-**Data Schema:** 114 columns (listings), 120 columns (projects)
+**Data Schema:** 116 columns (listings), 132 columns (projects) -- `COLUMNS` / `PROJECT_COLUMNS` in `cleaner.py`
 
 ## Common Workflows
 
@@ -50,6 +52,7 @@ Bahrain real estate market intelligence pipeline with 5 stages producing 24,600+
 ```bash
 # Full pipeline
 pip install -r scraper/requirements.txt
+python -m playwright install chromium   # once: the browser the scraper drives
 python scraper/pf_scraper.py      # Step 1: Scrape
 python scraper/cleaner.py          # Step 2: Clean
 python scraper/comparator.py       # Step 3: Compare
@@ -57,7 +60,7 @@ python scraper/quality_gate.py     # Step 4: Quality check
 python scraper/reporter.py         # Step 5: Report
 ```
 
-**Expected time:** 10-15 minutes for ~25k listings
+**Expected time:** scrape ~50-60 minutes for ~25k listings (~1,250 pages, 1-2s polite delay each); the other steps take seconds.
 
 ### Checking Data Quality
 
@@ -110,6 +113,18 @@ head -5 data/latest/residential_rent.csv
 - **Typical Bug:** `property` object is nested, need `p.get("property", {})` not `p.get()`
 - **Another Bug:** `coordinates.lat/lon` nested under `location.coordinates`
 
+### Debugging a Scrape That Fails or Collects 0 (AWS WAF)
+
+Since 2026-11-18 PropertyFinder sits behind AWS WAF: plain `requests` gets an empty `202` with `x-amzn-waf-action: challenge`.
+
+1. **Read the scrape step log** (`gh run view <id> --log`), in this order:
+   - `Pages fetched: N via page HTML request, M via browser page load` -- if M is large, the HTTP fast path broke (each page then costs a 3-6s render).
+   - `AWS WAF CAPTCHA` -> the site wants a human. Do NOT add CAPTCHA solving or stealth; wait a day or change the schedule.
+   - `HTTP 403 for <url> again after retrying with a fresh browser context` -> probe that URL locally in Playwright. If it 403s from your machine too, the ROUTE is blocked (e.g. `/en/search?...` since 2026-12-20): switch the category to its canonical page and confirm `filtersValueFromQuery` matches the old filters.
+   - `INCOMPLETE ... raw file not written` -> that category failed; the run exits 1 on purpose so the comparator never records it as mass removals.
+2. **Probe the live page** before changing code: `page.goto` + `wait_for_selector("script#__NEXT_DATA__", state="attached")`, then check `props.pageProps.searchResult.meta.total_count` (listings) or `props.pageProps.agents.meta.total` (agents, 20 per page).
+3. **Run the tests**: `pytest tests/` (fakes, no network) covers the challenge -> refresh -> retry, CAPTCHA, 403 and fallback rules.
+
 ### Adding New Extraction Fields
 
 **When:** API returns new field you need to capture
@@ -159,7 +174,7 @@ python scraper/update_handover.py --event "Bug Fix" --what "Fixed extraction bug
 | `quality_gate.py` | Validates data quality | Changing thresholds, adding new checks |
 | `comparator.py` | Tracks changes over time | Change tracking logic |
 | `reporter.py` | Generates reports | Report format changes |
-| `timing_analysis.py` | Analyzes timing study | Timing study customization |
+| `tests/test_pf_scraper.py` | WAF/fetch behaviour tests | Changing fetch or gate logic |
 | `HANDOVER.md` | Project log | EVERY code change |
 
 | Command | What It Does | When to Use |
@@ -236,28 +251,19 @@ print(list(first.get('property', {}).get('location', {}).keys()))  # Deep nested
 | Empty CSV values | Check nested `property` object in cleaner.py | Line 251-254 |
 | Missing coordinates | Check `location.coordinates.lat/lon` | Line 300-301 |
 | Quality gate fails | Read quality_report.json, check thresholds | `data/latest/` |
-| Pipeline timeout | Check API rate limiting, workers count | pf_scraper.py |
+| Scrape slow (>2h) | `Pages fetched` line: high browser count = HTTP fast path broke | pf_scraper.py `PFBrowser` |
+| Scrape exits 1 | Category gate / WAF CAPTCHA / blocked route -- see WAF section | run log |
+| Commit data rejected | `all_changes.csv` > GitHub 100 MB limit (split per month planned) | `data/changes/` |
 | GitHub Actions fails | Check workflow logs in Actions tab | `.github/workflows/` |
 | Wrong data extracted | Verify raw JSON structure hasn't changed | `data/raw/*.json` |
 
 ## Current Status
 
-**🟢 Timing Study Phase (June 2-9, 2026)**
+**As of 2026-12-20**
 
-**Active:**
-- Timing study running every 4 hours
-- Tracks 6 time windows to find optimal scrape time
-- Data collection in `data/timing_study/`
-
-**Paused:**
-- Daily scrape (will resume after June 9)
-
-**Quality:** 100% (24,622 listings)
-
-**Next Steps:**
-- June 9: Analyze timing study results
-- June 9: Update daily scrape to optimal time
-- June 9: Resume normal daily operations
+- Daily scrape runs at 20:00 UTC (`daily_scrape.yml`). Scraper moved to Playwright (AWS WAF); 6/6 categories verified complete (25,964 records; 25,590 in `all_listings.csv`).
+- **Open:** `data/changes/all_changes.csv` is over GitHub's 100 MB limit, so the "Commit data" step is rejected and `data/latest/` stays at the 2026-11-17 snapshot until it is split per month. Scrape, clean and R2 upload still succeed.
+- Check `HANDOVER.md` (Change Log, newest first) for anything newer.
 
 ## Git Workflow
 
@@ -306,7 +312,7 @@ docs: add quality gate system documentation
 2. Monitor Actions tab
 3. Check workflow run logs
 
-**No automated tests exist** - manual verification is current standard.
+**Automated tests:** `pytest tests/` (runs in CI via `tests.yml`): `test_cleaner.py` (real archived listing fixture) and `test_pf_scraper.py` (WAF/fetch rules with fakes, no network). Add a test with every fix.
 
 ## External Resources
 
@@ -325,8 +331,7 @@ docs: add quality gate system documentation
 
 **Documentation Files:**
 - `HANDOVER.md` - This file (complete project log)
-- `CLAUDE.md` - Claude-specific guidance
-- `TIMING_STUDY_README.md` - Timing study details
+- `AGENTS.md` - agent guidance (single source of truth; `CLAUDE.md` imports it)
 
 **Contact:**
 - Owner: Bader

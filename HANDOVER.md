@@ -31,6 +31,28 @@
 
 ## 🔄 Change Log
 
+### **2026-12-20 - Faster scraper (Playwright hybrid) + AGENTS.md**
+
+**Who:** Bader + Github Agent (AI)
+**What:** Scrape time ~2h 9m -> ~50-60 min; agent docs consolidated in AGENTS.md
+
+**Changes:**
+1. **Hybrid fetching**
+   - Issue: first Playwright run rendered every page in the browser -> 2h 9m scrape (was 10-15 min before the WAF)
+   - Solution: the browser only passes the AWS WAF challenge (first page of each category); every other page is a plain HTTP GET via `context.request` with the browser's cookies, `__NEXT_DATA__` read from the HTML. Same 1-2s polite delay, still sequential. Challenge -> one browser refresh + retry; other failures -> browser fallback for that page. Log line `Pages fetched: ...` shows the split.
+   - Live test: 36 pages via HTTP, 3 via browser, ~2.7s/page incl. delay, output unchanged (cleaner ran unmodified)
+2. **Docs**
+   - `CLAUDE.md` renamed to `AGENTS.md` (single source of truth); new `CLAUDE.md` only imports it (`@AGENTS.md`)
+   - `skills/propertyfinder-pipeline/SKILL.md` refreshed (stale timing-study status, 4-worker scraper, "no tests"), WAF debugging section added
+
+**Why:** Requested by Bader; the browser-only run was ~2x slower than needed.
+
+**Status:** Unit tests 21/21; live smoke OK. The first full run will still fail at "Commit data" until `all_changes.csv` (102 MB > GitHub's 100 MB limit) is split per month -- Bader is handling that.
+
+**Files Modified:** `scraper/pf_scraper.py`, `tests/test_pf_scraper.py`, `AGENTS.md` (was `CLAUDE.md`), `CLAUDE.md` (new pointer), `skills/propertyfinder-pipeline/SKILL.md`, `.claude/skills/pipeline-ops/SKILL.md`, `HANDOVER.md`
+
+---
+
 ### **2026-12-20 - Scraper moved to Playwright (AWS WAF challenge)**
 
 **Who:** Bader + Github Agent (AI)
@@ -436,7 +458,7 @@ python scraper/update_handover.py --event "Bug Fix" --what "Fixed data extractio
 ## 📚 Documentation
 
 **Key Files:**
-- `CLAUDE.md` - Claude Code (AI) guidance
+- `AGENTS.md` - AI agent guidance (`CLAUDE.md` just imports it)
 - `TIMING_STUDY_README.md` - Timing study details
 - `HANDOVER.md` - This file (project handover)
 

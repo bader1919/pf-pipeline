@@ -29,9 +29,16 @@ class FakeResponse:
         self.status = status
         self.headers = headers or {}
         self._body = body
+        self.disposed = False
 
     def json(self):
         return self._body
+
+    def text(self):
+        return self._body
+
+    def dispose(self):
+        self.disposed = True
 
 
 class FakeRequest:
@@ -54,15 +61,26 @@ def json_response(listings):
                         {"pageProps": {"searchResult": {"listings": listings}}, "__N_SSP": True})
 
 
-def make_fetcher(monkeypatch, responses, build_id="old"):
+def html_response(listings, build_id="old"):
+    next_data = {"props": {"pageProps": {"searchResult": {"listings": listings}}}, "buildId": build_id}
+    return FakeResponse(200, {"content-type": "text/html; charset=utf-8"},
+                        '<html><script id="__NEXT_DATA__" type="application/json" nonce="x">'
+                        + json.dumps(next_data) + "</script></html>")
+
+
+REFUSED = FakeResponse(403, {"content-type": "text/html"}, "<html>403</html>")
+
+
+def make_fetcher(monkeypatch, responses, build_id="old", json_enabled=True):
     """A PFBrowser wired to fakes instead of Chromium."""
     monkeypatch.setattr(pf_scraper, "REQUEST_DELAY_MIN", 0)
     monkeypatch.setattr(pf_scraper, "REQUEST_DELAY_MAX", 0)
     fetcher = PFBrowser.__new__(PFBrowser)
     fetcher.builds = {PATH: (build_id, "/search")}
-    fetcher.json_enabled = True
-    fetcher._json_failures = 0
-    fetcher._json_ever_worked = False
+    fetcher.enabled = {"json": json_enabled, "html": True}
+    fetcher._failures = {"json": 0, "html": 0}
+    fetcher.fetches = {"json": 0, "html": 0, "browser": 0}
+    fetcher._state_saved = True                            # the run's first browser load already happened
     fetcher._last_done = None
     fetcher.context = FakeContext(responses)
     fetcher.navigations = []
@@ -137,14 +155,48 @@ def test_captcha_stops_the_run(monkeypatch):
         fetcher.fetch_next_data(PAGE)
 
 
-def test_refused_next_data_falls_back_to_navigation_for_the_rest_of_the_run(monkeypatch):
-    fetcher = make_fetcher(monkeypatch, [FakeResponse(403, {"content-type": "text/html"})])
-    first = fetcher.fetch_next_data(PAGE)
-    second = fetcher.fetch_next_data(PAGE)
-    assert get_listings_from_page(first, "listings") == [{"id": "nav"}]
-    assert get_listings_from_page(second, "listings") == [{"id": "nav"}]
-    assert len(fetcher.context.request.urls) == 1   # JSON path tried once, then switched off
-    assert fetcher.navigations == [PAGE, PAGE]
+def test_refused_next_data_falls_through_to_the_page_html(monkeypatch):
+    fetcher = make_fetcher(monkeypatch, [REFUSED, html_response([{"id": "h"}])])
+    data = fetcher.fetch_next_data(PAGE)
+    assert get_listings_from_page(data, "listings") == [{"id": "h"}]
+    assert fetcher.context.request.urls[1] == PAGE          # second request is the page itself
+    assert fetcher.navigations == []                        # no rendering needed
+
+
+def test_html_fast_path_reads_next_data_and_frees_the_body(monkeypatch):
+    response = html_response([{"id": "h"}], build_id="fresh")
+    fetcher = make_fetcher(monkeypatch, [response], json_enabled=False)
+    data = fetcher.fetch_next_data(PAGE)
+    assert get_listings_from_page(data, "listings") == [{"id": "h"}]
+    assert response.disposed                                # 1.2 MB bodies must not pile up
+    assert fetcher.builds[PATH][0] == "fresh"               # buildId tracked from the HTML too
+    assert fetcher.fetches["html"] == 1
+
+
+def test_html_challenge_refreshes_token_once_and_retries(monkeypatch):
+    challenge = FakeResponse(202, {"x-amzn-waf-action": "challenge"}, "")
+    fetcher = make_fetcher(monkeypatch, [challenge, html_response([{"id": "r"}])], json_enabled=False)
+    data = fetcher.fetch_next_data(PAGE)
+    assert fetcher.navigations == [PAGE] and fetcher.saves == 1
+    assert get_listings_from_page(data, "listings") == [{"id": "r"}]
+
+
+def test_failed_fast_paths_fall_back_to_the_browser_then_switch_off(monkeypatch):
+    limit = pf_scraper.MAX_REQUEST_FAILURES
+    fetcher = make_fetcher(monkeypatch, [REFUSED] * (2 * limit))
+    for _ in range(limit + 2):
+        data = fetcher.fetch_next_data(PAGE)
+        assert get_listings_from_page(data, "listings") == [{"id": "nav"}]
+    assert fetcher.enabled == {"json": False, "html": False}
+    assert len(fetcher.context.request.urls) == 2 * limit  # nothing requested once both are off
+    assert len(fetcher.navigations) == limit + 2
+
+
+def test_first_page_of_a_run_always_goes_through_the_browser(monkeypatch):
+    fetcher = make_fetcher(monkeypatch, [html_response([{"id": "h"}])])
+    fetcher._state_saved = False
+    fetcher.fetch_next_data(PAGE)
+    assert fetcher.navigations == [PAGE] and fetcher.context.request.urls == []
 
 
 class FakeGotoResponse:
@@ -173,11 +225,12 @@ def test_agents_are_read_from_the_find_agent_page_shape():
     assert meta["total_count"] == 374 and meta["per_page"] == 20   # a full agents page is not the last page
 
 
-def test_unknown_path_is_navigated_first_to_learn_its_build(monkeypatch):
-    fetcher = make_fetcher(monkeypatch, [json_response([{"id": "a"}])])
+def test_unknown_path_skips_next_data_and_uses_the_page_html(monkeypatch):
+    fetcher = make_fetcher(monkeypatch, [html_response([{"id": "a"}])])
     other = "https://www.propertyfinder.bh/en/find-agent/search?page=2"
     fetcher.fetch_next_data(other)
-    assert fetcher.navigations == [other] and fetcher.context.request.urls == []
+    assert fetcher.context.request.urls == [other]          # no buildId for that app yet: no /_next/data
+    assert fetcher.navigations == []
 
 
 @pytest.mark.parametrize("records, errors, failed", [
