@@ -64,7 +64,9 @@ CATEGORIES = [
     },
     {
         "name": "commercial_sale",
-        "url": "https://www.propertyfinder.bh/en/search?c=3&fu=0&ob=mr",
+        # Same filters as the old /en/search?c=3&fu=0&ob=mr (category_id=3,
+        # furnished=0 = any, sort=mr); PF now answers /en/search?... with 403.
+        "url": "https://www.propertyfinder.bh/en/commercial-buy/properties-for-sale.html",
         "data_key": "listings",
     },
     {

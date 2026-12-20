@@ -45,6 +45,10 @@
 3. **Agents category fixed**
    - Agents had silently scraped 0 (data moved to `pageProps.agents.data`, 20/page); now ~374 agents -> `data/latest/agents.csv` (not in `all_listings.csv`)
 
+4. **Commercial sale entry URL**
+   - Issue: PF now answers the generic `/en/search?c=3&fu=0&ob=mr` route with HTTP 403 (CloudFront error page, any IP)
+   - Solution: use `/en/commercial-buy/properties-for-sale.html` -- its `filtersValueFromQuery` is identical (category_id=3, furnished=0, sort=mr). Site total is ~397 vs 127 rows in the last good run (2026-11-17), so expect a one-off jump in commercial_sale
+
 **Why:** Pipeline had collected 0 listings since 2026-11-18.
 
 **Status:** Live smoke-tested (3 categories, 2 pages each); full run takes ~1.5-2 h, so the workflow timeout was raised to 300 min.
