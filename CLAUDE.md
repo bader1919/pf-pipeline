@@ -7,8 +7,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 # Install dependencies
 pip install -r scraper/requirements.txt
+python -m playwright install chromium   # headless browser the scraper drives (AWS WAF)
 
-# Run the full pipeline locally (~10-15 min for ~25-30k listings)
+# Run the full pipeline locally (scrape alone ~1.5-2 h for ~25-30k listings)
 python scraper/pf_scraper.py      # Step 1: Scrape API → data/raw/
 python scraper/cleaner.py          # Step 2: Raw JSON → CSVs in data/latest/
 python scraper/comparator.py       # Step 3: Diff vs previous snapshot → data/changes/
@@ -51,9 +52,13 @@ API (__NEXT_DATA__ in Next.js HTML)
 
 **`scraper/pf_scraper.py`** — Two-phase scraper:
 1. Discovery: reads HTML pages via BeautifulSoup to find subcategory URLs (drills down until ≤1,250 listings per URL). **Self-healing splits**: if HTML sub-links cover <80% of a category's total (PF redesigns their markup periodically — it happened June and July 2026), `split_by_price()` recursively bisects the price range via `pf`/`pt` query params using only `__NEXT_DATA__` counts; final fallback scrapes the base URL (1,250 cap) — never zero.
-2. Scraping: 4 parallel workers, 0.5s base delay + 0.5s jitter. Reads `__NEXT_DATA__` JSON per page. Deduplicates by `record.get("id")`.
+2. Scraping: sequential, 1-2s between requests. Reads `__NEXT_DATA__` JSON per page. Deduplicates by `record.get("id")`.
 
-**Hard sanity gate**: after scraping, compares the total against the site's own reported totals (`category["site_total"]`); exits 1 below 60% coverage so a partial scrape can never commit as healthy. It also exits 1 on a 0-listing scrape, and `fetch_html` treats any non-200 as an error: since 2026-11-18 the site answers automated requests with an empty `202` bot-check page, which used to pass as success. The quality gate also fails when today's raw manifest total is below 20,000, since `data/latest/` keeps the last good snapshot.
+**Fetching (AWS WAF)**: plain HTTP clients get an empty `202` with `x-amzn-waf-action: challenge`, so every page goes through ONE headless Chromium browser/context (Playwright): `page.goto` then wait for `script#__NEXT_DATA__` to attach (the challenge completes first). Pagination tries `/_next/data/<buildId>/...json` via `context.request` and falls back to `page.goto`; PF currently answers `/_next/data` with 403, so the JSON path turns itself off for the run. Cookies (`aws-waf-token`) persist in `data/waf_state.json` (gitignored). A WAF CAPTCHA, or a 403 that survives a retry in a fresh context, stops the run with exit 1 — no CAPTCHA solving.
+
+**Per-category gate**: a category that fails (any URL that could not be loaded) or returns 0 records gets no `data/raw/<category>.json`, is listed under `failed_categories` in `manifest.json`, and the scraper exits 1 — so the cleaner/comparator never diff a missing category as removed listings. Agents come from `pageProps.agents.data` (find-agent app, 20 per page), not `searchResult`.
+
+**Hard sanity gate**: after scraping, compares the total against the site's own reported totals (`category["site_total"]`); exits 1 below 60% coverage so a partial scrape can never commit as healthy. It also exits 1 on a 0-listing scrape, and every page must yield `__NEXT_DATA__`: since 2026-11-18 the site answers plain HTTP requests with an empty `202` AWS WAF challenge page, which used to pass as success. The quality gate also fails when today's raw manifest total is below 20,000, since `data/latest/` keeps the last good snapshot.
 
 **`scraper/cleaner.py`** — Flattens raw JSON into flat CSVs. Critical detail: the live API wraps each listing as `{listing_type: "property", property: {snake_case fields}}`. The cleaner handles **two formats** (auto-detected):
 - **Live format** (from `__NEXT_DATA__`): nested snake_case under `property` — `property.price.value`, `property.location.coordinates.lat`, `property.agent.is_super_agent`, `property.location_tree[...]`

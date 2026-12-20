@@ -2,6 +2,9 @@
 data/raw/
 # Compressed raw archive -- lives only in Cloudflare R2 (scripts/r2.py download)
 data/raw_archive/
+# Browser cookies (AWS WAF token) saved by the scraper between runs
+data/waf_state.json
+data/waf_state.json.tmp
 
 # Python
 __pycache__/

@@ -13,7 +13,7 @@ jobs:
   scrape:
     name: Scrape → Clean → Compare → Commit
     runs-on: ubuntu-latest
-    timeout-minutes: 120        # scrape takes ~10-15 min with 4 workers; generous buffer
+    timeout-minutes: 300        # browser scrape takes ~1.5-2 h (~1,200 rendered pages, 1-2s apart); generous buffer
 
     permissions:
       contents: write           # needed to push the data/ commit back
@@ -33,9 +33,19 @@ jobs:
       - name: Install dependencies
         run: pip install -r scraper/requirements.txt
 
+      # The site answers plain HTTP clients with an AWS WAF JavaScript challenge,
+      # so the scraper drives a real headless Chromium (Playwright).
+      - name: Install Playwright Chromium
+        run: |
+          python -m playwright install chromium
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            python -m playwright install-deps chromium
+          fi
+
       # ── Step 1: Discover categories dynamically and scrape all pages ─────────
       - name: Scrape PropertyFinder BH
         id: scrape
+        timeout-minutes: 240
         run: python scraper/pf_scraper.py
 
       # Record what the scrape actually collected (committed as data/scrape_log.jsonl).

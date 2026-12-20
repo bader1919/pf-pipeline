@@ -31,6 +31,30 @@
 
 ## 🔄 Change Log
 
+### **2026-12-20 - Scraper moved to Playwright (AWS WAF challenge)**
+
+**Who:** Bader + Github Agent (AI)
+**What:** Scraper loads pages in headless Chromium so the AWS WAF JavaScript challenge completes
+
+**Changes:**
+1. **AWS WAF challenge**
+   - Issue: since 2026-11-18 plain HTTP gets an empty `202` + `x-amzn-waf-action: challenge` -> 0 listings every day
+   - Solution: `pf_scraper.py` uses one Playwright Chromium browser/context for all categories; waits for `script#__NEXT_DATA__`; cookies persist in `data/waf_state.json` (gitignored). `/_next/data` JSON pagination is tried and falls back to `page.goto` (PF currently answers it with 403). CAPTCHA or repeated 403 -> clear error, exit 1. No CAPTCHA solving.
+2. **Per-category gate**
+   - A category that fails or returns 0 records gets no raw file, is listed under `failed_categories` in `manifest.json`, and the scraper exits 1
+3. **Agents category fixed**
+   - Agents had silently scraped 0 (data moved to `pageProps.agents.data`, 20/page); now ~374 agents -> `data/latest/agents.csv` (not in `all_listings.csv`)
+
+**Why:** Pipeline had collected 0 listings since 2026-11-18.
+
+**Status:** Live smoke-tested (3 categories, 2 pages each); full run takes ~1.5-2 h, so the workflow timeout was raised to 300 min.
+
+**Files Modified:** `scraper/pf_scraper.py`, `scraper/requirements.txt`, `.gitignore`, `.github/workflows/daily_scrape.yml`, `CLAUDE.md`, `tests/test_pf_scraper.py` (new)
+
+**Next Steps:** Trigger `daily_scrape.yml` manually and confirm ~25-30k listings.
+
+---
+
 ### **2026-06-02 - Timing Study Phase & Quality System**
 
 **Who:** Bader + Claude (AI)
