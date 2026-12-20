@@ -117,6 +117,18 @@ def check_thresholds(metrics: dict) -> dict:
             "severity": "critical"
         })
 
+    # Check what TODAY's scrape collected. data/latest/ keeps the last good
+    # snapshot when a scrape returns nothing, so its row count alone passed
+    # for a month (2026-11-18 on) while every scrape collected 0.
+    raw = metrics.get("raw_data") or {}
+    if raw and raw.get("total_records", 0) < THRESHOLDS["min_listings"]:
+        violations.append({
+            "check": "raw_scrape_total",
+            "threshold": THRESHOLDS["min_listings"],
+            "actual": raw.get("total_records", 0),
+            "severity": "critical"
+        })
+
     # Check quality score
     if all_listings.get("quality_score", 0) < THRESHOLDS["min_completeness"]:
         violations.append({

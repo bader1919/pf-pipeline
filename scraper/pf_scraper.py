@@ -109,6 +109,15 @@ def make_session() -> requests.Session:
 def fetch_html(url: str, session: requests.Session) -> str:
     r = session.get(url, timeout=30)
     r.raise_for_status()
+    # raise_for_status() only fails on 4xx/5xx. Since 2026-11-18 PropertyFinder
+    # answers automated requests with an empty "202 Accepted" bot-check page,
+    # which used to pass here and silently become 0 listings.
+    if r.status_code != 200:
+        raise requests.HTTPError(
+            f"HTTP {r.status_code} ({len(r.content)} bytes) for {url} -- "
+            "expected 200; a 202 with an empty body is the site's bot check",
+            response=r,
+        )
     return r.text
 
 
@@ -568,6 +577,11 @@ def main():
     # A silent 484-of-25,000 day must fail the run, not commit as healthy.
     site_total = sum(c.get("site_total", 0) for c in CATEGORIES if c["data_key"] == "listings")
     scraped_total = sum(summary.get(c["name"], 0) for c in CATEGORIES if c["data_key"] == "listings")
+    if scraped_total == 0:
+        print("\nERROR: scraped 0 listings. The site returned no listing data "
+              "(site-reported total: {:,}); a 0 here means requests were "
+              "refused, e.g. the 202 bot-check page -- failing the run.".format(site_total))
+        sys.exit(1)
     if site_total > 0 and scraped_total < site_total * 0.6:
         print(f"\nERROR: scraped only {scraped_total:,} of {site_total:,} listings "
               f"the site reports ({scraped_total/site_total*100:.0f}%). "
