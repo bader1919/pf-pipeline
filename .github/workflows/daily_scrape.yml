@@ -35,7 +35,26 @@ jobs:
 
       # ── Step 1: Discover categories dynamically and scrape all pages ─────────
       - name: Scrape PropertyFinder BH
+        id: scrape
         run: python scraper/pf_scraper.py
+
+      # Record what the scrape actually collected (committed as data/scrape_log.jsonl).
+      # The dashboard reads this instead of trusting data/latest/, which a
+      # 0-listing scrape leaves untouched.
+      - name: Log scrape result
+        if: always()
+        run: python scripts/log_scrape.py
+
+      # A failed scrape stops the run here (red, GitHub emails the owner), so
+      # the steps below are skipped. Still commit the log line, so the
+      # dashboard shows the failed day instead of a gap.
+      - name: Commit scrape log after a failed scrape
+        if: failure() && steps.scrape.outcome == 'failure'
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/scrape_log.jsonl
+          git diff --staged --quiet || { git commit -m "data: scrape failed $(date -u '+%Y-%m-%d')"; git push; }
 
       # ── Step 2: Flatten raw JSON → clean CSVs in data/latest/ ───────────────
       - name: Clean data
@@ -99,6 +118,7 @@ jobs:
           git add data/previous/
           git add data/changes/
           git add data/latest_report.json
+          git add data/scrape_log.jsonl
           git add data/latest/quality_report.json
           git add data/latest/quality_report.md
 
