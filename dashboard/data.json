@@ -1,7 +1,7 @@
 {
   "status": "error",
   "last_run": "2026-12-20T13:34:28.050062+00:00",
-  "data_age_hours": 809.2,
+  "data_age_hours": 813.0,
   "snapshot_at": "2026-11-17T02:54:31.458024+00:00",
   "last_scrape": {
     "date": "2026-12-20",
@@ -392,6 +392,10 @@
     },
     {
       "severity": "warning",
+      "message": "'Daily Property Scrape' run actually failed (failed at step: Commit data) -- see https://github.com/bader1919/pf-pipeline/actions/runs/50693327982 for logs."
+    },
+    {
+      "severity": "warning",
       "message": "'Daily Property Scrape' run actually failed (failed at step: Commit data) -- see https://github.com/bader1919/pf-pipeline/actions/runs/50659494810 for logs."
     },
     {
@@ -413,16 +417,16 @@
         "name": "Daily Property Scrape",
         "last_status": "completed",
         "last_conclusion": "failure",
-        "last_run_at": "2026-12-20T17:53:39Z",
-        "real_failures_recent": 2,
+        "last_run_at": "2026-12-20T23:14:07Z",
+        "real_failures_recent": 3,
         "cosmetic_red_recent": 0,
-        "note": "2 run(s) actually failed -- see details below, needs attention."
+        "note": "3 run(s) actually failed -- see details below, needs attention."
       },
       {
         "name": "Update Pipeline Dashboard",
         "last_status": "in_progress",
         "last_conclusion": null,
-        "last_run_at": "2026-12-20T20:05:30Z",
+        "last_run_at": "2026-12-20T23:56:01Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
@@ -431,7 +435,7 @@
         "name": "Tests",
         "last_status": "completed",
         "last_conclusion": "success",
-        "last_run_at": "2026-12-20T17:53:38Z",
+        "last_run_at": "2026-12-20T20:55:50Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
@@ -440,13 +444,20 @@
         "name": "pages build and deployment",
         "last_status": "completed",
         "last_conclusion": "success",
-        "last_run_at": "2026-12-20T17:53:37Z",
+        "last_run_at": "2026-12-20T20:55:49Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
       }
     ],
     "real_failure_details": [
+      {
+        "workflow": "Daily Property Scrape",
+        "run_id": 50693327982,
+        "failed_step": "Commit data",
+        "ran_at": "2026-12-20T23:14:07Z",
+        "html_url": "https://github.com/bader1919/pf-pipeline/actions/runs/50693327982"
+      },
       {
         "workflow": "Daily Property Scrape",
         "run_id": 50659494810,
@@ -866,5 +877,5 @@
       }
     ]
   },
-  "dashboard_updated": "2026-12-20T20:06:19.445416+00:00"
+  "dashboard_updated": "2026-12-20T23:56:36.505487+00:00"
 }
