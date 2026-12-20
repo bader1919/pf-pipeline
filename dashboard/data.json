@@ -1,7 +1,7 @@
 {
   "status": "error",
-  "last_run": "2026-12-16T09:09:29.382925+00:00",
-  "data_age_hours": 712.7,
+  "last_run": "2026-12-20T13:34:28.050062+00:00",
+  "data_age_hours": 803.1,
   "snapshot_at": "2026-11-17T02:54:31.458024+00:00",
   "last_scrape": {
     "date": "2026-12-16",
@@ -10,36 +10,8 @@
     "run_id": 49760594922,
     "source": "recovered from Actions log"
   },
-  "days_without_data": 29,
+  "days_without_data": 33,
   "collection_history": [
-    {
-      "date": "2026-11-17",
-      "collected": 27221,
-      "new": 852,
-      "removed": 536,
-      "price_changed": 40
-    },
-    {
-      "date": "2026-11-18",
-      "collected": 0,
-      "new": 0,
-      "removed": 0,
-      "price_changed": 0
-    },
-    {
-      "date": "2026-11-19",
-      "collected": 0,
-      "new": 0,
-      "removed": 0,
-      "price_changed": 0
-    },
-    {
-      "date": "2026-11-20",
-      "collected": 0,
-      "new": 0,
-      "removed": 0,
-      "price_changed": 0
-    },
     {
       "date": "2026-11-21",
       "collected": 0,
@@ -221,6 +193,34 @@
       "new": 0,
       "removed": 0,
       "price_changed": 0
+    },
+    {
+      "date": "2026-12-17",
+      "collected": null,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-12-18",
+      "collected": null,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-12-19",
+      "collected": null,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
+    },
+    {
+      "date": "2026-12-20",
+      "collected": null,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
     }
   ],
   "quality_score": 100.0,
@@ -388,7 +388,7 @@
   "anomalies": [
     {
       "severity": "error",
-      "message": "The last scrape (2026-12-16) collected 0 listings -- no healthy scrape for 29 days. The newest data is from 17 November. PropertyFinder is answering with a bot challenge page instead of listings."
+      "message": "The last scrape (2026-12-16) collected 0 listings -- no healthy scrape for 33 days. The newest data is from 17 November. PropertyFinder is answering with a bot challenge page instead of listings."
     },
     {
       "severity": "info",
@@ -405,7 +405,7 @@
         "name": "pages build and deployment",
         "last_status": "completed",
         "last_conclusion": "success",
-        "last_run_at": "2026-12-16T09:10:25Z",
+        "last_run_at": "2026-12-20T13:35:27Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
@@ -414,7 +414,7 @@
         "name": "Update Pipeline Dashboard",
         "last_status": "completed",
         "last_conclusion": "success",
-        "last_run_at": "2026-12-16T09:09:53Z",
+        "last_run_at": "2026-12-20T13:34:55Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
@@ -423,7 +423,16 @@
         "name": "Daily Property Scrape",
         "last_status": "completed",
         "last_conclusion": "success",
-        "last_run_at": "2026-12-16T09:08:55Z",
+        "last_run_at": "2026-12-20T13:33:43Z",
+        "real_failures_recent": 0,
+        "cosmetic_red_recent": 0,
+        "note": null
+      },
+      {
+        "name": "Tests",
+        "last_status": "completed",
+        "last_conclusion": "success",
+        "last_run_at": "2026-12-16T19:41:50Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
@@ -834,5 +843,5 @@
       }
     ]
   },
-  "dashboard_updated": "2026-12-16T19:38:46.676769+00:00"
+  "dashboard_updated": "2026-12-20T13:57:52.316976+00:00"
 }
