@@ -1,14 +1,14 @@
 {
   "status": "error",
   "last_run": "2026-12-20T13:34:28.050062+00:00",
-  "data_age_hours": 803.1,
+  "data_age_hours": 806.8,
   "snapshot_at": "2026-11-17T02:54:31.458024+00:00",
   "last_scrape": {
-    "date": "2026-12-16",
-    "scraped_at": "2026-12-16T09:09:23+00:00",
+    "date": "2026-12-20",
+    "scraped_at": "2026-12-20T17:37:13.747393+00:00",
     "total": 0,
-    "run_id": 49760594922,
-    "source": "recovered from Actions log"
+    "counts": {},
+    "run_id": 50657662556
   },
   "days_without_data": 33,
   "collection_history": [
@@ -217,7 +217,7 @@
     },
     {
       "date": "2026-12-20",
-      "collected": null,
+      "collected": 0,
       "new": 0,
       "removed": 0,
       "price_changed": 0
@@ -388,7 +388,11 @@
   "anomalies": [
     {
       "severity": "error",
-      "message": "The last scrape (2026-12-16) collected 0 listings -- no healthy scrape for 33 days. The newest data is from 17 November. PropertyFinder is answering with a bot challenge page instead of listings."
+      "message": "The last scrape (2026-12-20) collected 0 listings -- no healthy scrape for 33 days. The newest data is from 17 November. PropertyFinder is answering with a bot challenge page instead of listings."
+    },
+    {
+      "severity": "warning",
+      "message": "'Daily Property Scrape' run actually failed (failed at step: Scrape PropertyFinder BH) -- see https://github.com/bader1919/pf-pipeline/actions/runs/50657662556 for logs."
     },
     {
       "severity": "info",
@@ -402,28 +406,28 @@
   "actions_health": {
     "workflows": [
       {
-        "name": "pages build and deployment",
+        "name": "Daily Property Scrape",
         "last_status": "completed",
-        "last_conclusion": "success",
-        "last_run_at": "2026-12-20T13:35:27Z",
-        "real_failures_recent": 0,
+        "last_conclusion": "failure",
+        "last_run_at": "2026-12-20T17:36:18Z",
+        "real_failures_recent": 1,
         "cosmetic_red_recent": 0,
-        "note": null
+        "note": "1 run(s) actually failed -- see details below, needs attention."
       },
       {
         "name": "Update Pipeline Dashboard",
-        "last_status": "completed",
-        "last_conclusion": "success",
-        "last_run_at": "2026-12-20T13:34:55Z",
+        "last_status": "in_progress",
+        "last_conclusion": null,
+        "last_run_at": "2026-12-20T17:41:18Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
       },
       {
-        "name": "Daily Property Scrape",
-        "last_status": "completed",
-        "last_conclusion": "success",
-        "last_run_at": "2026-12-20T13:33:43Z",
+        "name": "pages build and deployment",
+        "last_status": "in_progress",
+        "last_conclusion": null,
+        "last_run_at": "2026-12-20T17:41:09Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
@@ -432,13 +436,21 @@
         "name": "Tests",
         "last_status": "completed",
         "last_conclusion": "success",
-        "last_run_at": "2026-12-16T19:41:50Z",
+        "last_run_at": "2026-12-20T17:36:11Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
       }
     ],
-    "real_failure_details": []
+    "real_failure_details": [
+      {
+        "workflow": "Daily Property Scrape",
+        "run_id": 50657662556,
+        "failed_step": "Scrape PropertyFinder BH",
+        "ran_at": "2026-12-20T17:36:18Z",
+        "html_url": "https://github.com/bader1919/pf-pipeline/actions/runs/50657662556"
+      }
+    ]
   },
   "pipeline_steps": [
     {
@@ -843,5 +855,5 @@
       }
     ]
   },
-  "dashboard_updated": "2026-12-20T13:57:52.316976+00:00"
+  "dashboard_updated": "2026-12-20T17:41:52.649308+00:00"
 }
