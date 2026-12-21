@@ -90,7 +90,7 @@ def get_category_stats() -> dict:
 
 def get_change_stats() -> dict:
     """Get change tracking statistics."""
-    if not changes_store.month_files():
+    if not changes_store.day_files():
         return {"total_changes": 0, "by_type": {}}
 
     stats = {

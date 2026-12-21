@@ -31,8 +31,8 @@ Bahrain real estate market intelligence pipeline producing ~25-26k listings (+ ~
 3. COMPARE (comparator.py)
    ├─ Diff: Today vs yesterday
    ├─ Track: New/removed/price changes
-   └─ Output: daily delta data/changes/YYYY-MM-DD.csv + monthly history
-              data/changes/monthly/all_changes_YYYY-MM.csv (changes_store.py)
+   └─ Output: data/changes/YYYY-MM-DD.csv (that day only, appended on reruns);
+              accumulated copy r2://pf-pipeline/changes/all_changes.parquet
 
 4. QUALITY GATE (quality_gate.py)
    ├─ Validate: 5 critical fields (95% threshold)
@@ -255,7 +255,7 @@ print(list(first.get('property', {}).get('location', {}).keys()))  # Deep nested
 | Quality gate fails | Read quality_report.json, check thresholds | `data/latest/` |
 | Scrape slow (>2h) | `Pages fetched` line: high browser count = HTTP fast path broke | pf_scraper.py `PFBrowser` |
 | Scrape exits 1 | Category gate / WAF CAPTCHA / blocked route -- see WAF section | run log |
-| Commit data rejected (GH001 large file) | A committed file > 100 MB -- the change history is monthly so no single file grows forever; check `du -h data/changes/monthly` | `changes_store.py` |
+| Commit data rejected (GH001 large file) | A committed file > 100 MB -- never keep a cumulative file in git; the accumulated history belongs in R2 | `changes_store.py` |
 | GitHub Actions fails | Check workflow logs in Actions tab | `.github/workflows/` |
 | Wrong data extracted | Verify raw JSON structure hasn't changed | `data/raw/*.json` |
 
@@ -264,8 +264,8 @@ print(list(first.get('property', {}).get('location', {}).keys()))  # Deep nested
 **As of 2026-12-20**
 
 - Daily scrape runs at 20:00 UTC (`daily_scrape.yml`). Scraper moved to Playwright (AWS WAF); 6/6 categories verified complete (25,964 records; 25,590 in `all_listings.csv`).
-- Change history split into monthly files `data/changes/monthly/all_changes_YYYY-MM.csv` (the single `all_changes.csv` hit GitHub's 100 MB limit and blocked commits). Read it via `changes_store.iter_changes()`; dbt/DuckDB reads the glob.
-- dbt is planned on top of the monthly files and `data/latest/`.
+- Change history: git keeps only daily files `data/changes/YYYY-MM-DD.csv`; the accumulated history is `r2://pf-pipeline/changes/all_changes.parquet`, rebuilt every run (the single `all_changes.csv` hit GitHub's 100 MB limit and blocked commits). 21 overwritten days were restored on 2026-12-21. Read it via `changes_store.iter_changes()`.
+- dbt is planned on top of the R2 Parquet files.
 - Check `HANDOVER.md` (Change Log, newest first) for anything newer.
 
 ## Git Workflow

@@ -11,9 +11,16 @@ listings) are skipped -- the raw archive still has them.
 Query with DuckDB, e.g.:
   SELECT snapshot_date, count(*) FROM 'data/parquet/residential_rent/*.parquet' GROUP BY 1;
 
+--changes instead rebuilds the accumulated change history from the daily
+change files in git (data/changes/YYYY-MM-DD.csv) into ONE file,
+data/parquet_changes/all_changes.parquet, which the daily workflow uploads to
+r2://pf-pipeline/changes/. Git keeps only the per-day files; R2 holds the
+accumulated copy, and it can always be rebuilt from git.
+
 Usage:
   python scripts/export_parquet.py                    # every archive day not yet exported
   python scripts/export_parquet.py --days 2026-09-25  # just these days (re-exports them)
+  python scripts/export_parquet.py --changes          # accumulated change history
 """
 
 import argparse
@@ -26,6 +33,7 @@ from pathlib import Path
 import duckdb
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scraper"))
+import changes_store  # noqa: E402
 import cleaner  # noqa: E402
 
 ARCHIVE = Path("data/raw_archive")
@@ -33,6 +41,7 @@ OUT = Path("data/parquet")
 CATEGORIES = ["residential_rent", "residential_sale", "commercial_rent",
               "commercial_sale", "new_projects"]
 MIN_ROWS = 20_000
+CHANGES_OUT = Path("data/parquet_changes/all_changes.parquet")
 
 
 def clean_day(day_dir: Path, work: Path) -> Path:
@@ -66,10 +75,37 @@ def export_day(day: str, csv_dir: Path, con) -> bool:
     return True
 
 
+def export_changes(con, changes_dir: str = changes_store.CHANGES_DIR, out: Path = CHANGES_OUT) -> int:
+    """All daily change files -> one Parquet (every column text, like the CSVs). Returns rows."""
+    files = changes_store.day_files(changes_dir)
+    if not files:
+        sys.exit(f"no daily change files in {changes_dir}")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_suffix(".parquet.tmp")
+    paths = ", ".join("'" + Path(p).as_posix() + "'" for p in files)
+    con.execute(f"""
+        COPY (SELECT * FROM read_csv([{paths}], header=true, all_varchar=true, union_by_name=true))
+        TO '{tmp.as_posix()}' (FORMAT parquet, COMPRESSION zstd)""")
+    rows = con.execute(f"SELECT count(*) FROM read_parquet('{tmp.as_posix()}')").fetchone()[0]
+    expected = sum(1 for _ in changes_store.iter_changes(changes_dir))
+    if rows != expected:
+        tmp.unlink()
+        sys.exit(f"change export has {rows} rows but the daily files hold {expected}; not written")
+    tmp.replace(out)
+    print(f"changes: {len(files)} daily files, {rows:,} rows -> {out} ({out.stat().st_size / 1e6:.1f} MB)")
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", nargs="+", help="export only these days (YYYY-MM-DD)")
+    ap.add_argument("--changes", action="store_true",
+                    help="rebuild the accumulated change history Parquet instead")
     args = ap.parse_args()
+
+    if args.changes:
+        export_changes(duckdb.connect())
+        return
 
     if args.days:
         days = [ARCHIVE / d for d in sorted(args.days)]

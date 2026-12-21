@@ -203,7 +203,7 @@ def generate_full_report() -> dict:
 
     # Get changes stats
     changes_metrics = {}
-    if changes_store.month_files():
+    if changes_store.day_files():
         total_changes, latest_date = 0, ""
         for row in changes_store.iter_changes():
             total_changes += 1

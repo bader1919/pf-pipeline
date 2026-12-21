@@ -73,9 +73,13 @@ Boolean fields use a `bk(*keys)` helper so Python's `or` chain never drops `Fals
 
 `COLUMNS` (116 fields) and `PROJECT_COLUMNS` (132 fields) define the exact output schema — the contract with downstream consumers (Parquet in R2, Power BI, n8n). **Do not reorder or remove columns without updating downstream.**
 
-**`scraper/comparator.py`** — Diffs `data/latest/` vs `data/previous/`, writes `data/changes/YYYY-MM-DD.csv` and appends to the monthly history `data/changes/monthly/all_changes_YYYY-MM.csv`. Rotates latest → previous at the end.
+**`scraper/comparator.py`** — Diffs `data/latest/` vs `data/previous/` and appends the day's changes to `data/changes/YYYY-MM-DD.csv`. Rotates latest → previous at the end.
 
-**`scraper/changes_store.py`** — The cumulative change history, one CSV per `change_date` month (the single `all_changes.csv` passed GitHub's 100 MB limit in Dec 2026; largest month ~32 MB). Same columns + header in every file, UTF-8 BOM, CRLF. Every reader (comparator `first_seen`, reporter, quality gate, dashboard) goes through `iter_changes()` — never open a monthly file directly, never recreate a single cumulative CSV. For dbt/DuckDB, the source is the glob `data/changes/monthly/all_changes_*.csv`. A month file over ~50 MB triggers GitHub warnings; if one gets there, split that month further in `changes_store` rather than compressing.
+**`scraper/changes_store.py`** — The change history. **Git holds one CSV per day, only that day's changes**; the **accumulated history lives in R2** (`changes/all_changes.parquet`, rebuilt every run by `scripts/export_parquet.py --changes` from the daily files, which are the complete record). Rules:
+- A second run on the same day APPENDS to that day's file. It used to overwrite, and 21 days (May–Nov 2026) lost their earlier runs' rows until they were restored from the old cumulative file on 2026-12-21.
+- Every reader (comparator `first_seen`, reporter, quality gate, dashboard) goes through `iter_changes()`.
+- Never reintroduce a cumulative CSV in git: `all_changes.csv` passed GitHub's 100 MB file limit (Dec 2026) and blocked every data commit.
+- The R2 Parquet keeps every column as text; empty CSV cells become NULL (same as the listings Parquet).
 
 **`scraper/quality_gate.py`** — Validates 5 critical fields (listing_id, price_value, latitude, longitude, title) at 95% threshold, price ranges, row count (min 20,000). Writes `data/latest/quality_report.json`/`.md`. Flags: `--detailed`, `--report-only`.
 

@@ -23,20 +23,22 @@ Every day at 20:00 UTC the pipeline:
 |---|---|
 | `data/latest/all_listings.csv` | Full current snapshot — every active listing today |
 | `data/latest/*.csv` | Per-category snapshots |
-| `data/changes/monthly/all_changes_YYYY-MM.csv` | Cumulative change log, one file per month — core demand intelligence |
+| `r2://pf-pipeline/changes/all_changes.parquet` | Accumulated change log (all days), rebuilt every run — core demand intelligence |
 | `data/changes/YYYY-MM-DD.csv` | Daily delta |
 | `dashboard/data.json` | Dashboard data (auto-generated) |
 
 ## Demand analysis with the change log
 
-The history is split by month (`change_date`) so no file reaches GitHub's 100 MB limit. Every file has the same columns and a header; read them all together:
+Git keeps one file per day (`data/changes/YYYY-MM-DD.csv`, only that day's changes; a second run the same day adds to it). The accumulated history lives in Cloudflare R2 as one Parquet file, rebuilt from the daily files on every run, so it can always be regenerated from git.
 
 ```sql
--- DuckDB / dbt-duckdb source
-select * from read_csv('data/changes/monthly/all_changes_*.csv', header = true, all_varchar = true)
+-- DuckDB / dbt-duckdb source (R2)
+select * from read_parquet('r2://pf-pipeline/changes/all_changes.parquet')
+-- or locally, straight from the daily files
+select * from read_csv('data/changes/20*-*-*.csv', header = true, all_varchar = true, union_by_name = true)
 ```
 
-In Python: `changes_store.iter_changes()` (`scraper/changes_store.py`). Power BI: Get Data → Folder → `data/changes/monthly`.
+In Python: `changes_store.iter_changes()` (`scraper/changes_store.py`). Rebuild the Parquet locally: `python scripts/export_parquet.py --changes`.
 
 | `change_type` | What it means |
 |---|---|

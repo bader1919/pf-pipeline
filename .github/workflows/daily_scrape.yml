@@ -101,7 +101,9 @@ jobs:
           ls -lh "${ARCHIVE_DIR}/"
 
       # ── Step 7b: Parquet export + upload to Cloudflare R2 ─────────────────────
-      # Uploads today's raw archive and Parquet files to R2 (bucket pf-pipeline).
+      # Uploads today's raw archive and Parquet files to R2 (bucket pf-pipeline),
+      # and the accumulated change history rebuilt from the daily change files
+      # (changes/all_changes.parquet: git keeps only the per-day files).
       # Partial scrapes get no Parquet (export_parquet.py skips them) but the raw
       # files still go up. continue-on-error: the run goes red at the end instead.
       - name: Upload to R2
@@ -116,6 +118,8 @@ jobs:
           python scripts/r2.py upload "data/raw_archive/$DATE" "raw_archive/$DATE"
           python scripts/export_parquet.py --days "$DATE"
           python scripts/r2.py upload data/parquet parquet
+          python scripts/export_parquet.py --changes
+          python scripts/r2.py upload data/parquet_changes changes
         continue-on-error: true
 
       # ── Step 7: Commit updated data back to repo ─────────────────────────────
@@ -190,10 +194,10 @@ jobs:
 
           echo ""
           echo "=== Change log size ==="
-          if ls data/changes/monthly/all_changes_*.csv >/dev/null 2>&1; then
-            CHANGES=$(awk 'FNR > 1' data/changes/monthly/all_changes_*.csv | wc -l)
-            echo "Cumulative change events: $CHANGES ($(ls data/changes/monthly/all_changes_*.csv | wc -l) monthly files)"
-            du -h data/changes/monthly/all_changes_*.csv | sort -k2 | tail -3
+          if ls data/changes/20*-*-*.csv >/dev/null 2>&1; then
+            CHANGES=$(awk 'FNR > 1' data/changes/20*-*-*.csv | wc -l)
+            echo "Cumulative change events: ~$CHANGES lines in $(ls data/changes/20*-*-*.csv | wc -l) daily files"
+            ls -l data/changes/20*-*-*.csv | tail -3
           else
-            echo "No monthly change history yet (first run?)"
+            echo "No daily change files yet (first run?)"
           fi

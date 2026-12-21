@@ -17,6 +17,8 @@ node_modules/
 
 # Parquet export -- lives in Cloudflare R2, not git
 data/parquet/
+# Accumulated change history (export_parquet.py --changes) -- R2 only
+data/parquet_changes/
 
 # Local DuckDB copy made by notebooks/pf_explore.ipynb
 *.duckdb

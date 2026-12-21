@@ -31,7 +31,24 @@
 
 ## 🔄 Change Log
 
-### **2026-12-21 - Change history split by month (GitHub 100 MB limit)**
+### **2026-12-21 - Change history: daily files in git, accumulated copy in R2**
+
+**Who:** Bader + Github Agent (AI)
+**What:** Replaces the monthly split below (decided the same day, never ran in production)
+
+**Changes:**
+1. **Layout:** git keeps only `data/changes/YYYY-MM-DD.csv` (that day's changes). The accumulated history is rebuilt every run into `data/parquet_changes/all_changes.parquet` and uploaded to `r2://pf-pipeline/changes/` (`scripts/export_parquet.py --changes`; checks the Parquet row count against the daily files before writing). `data/changes/monthly/` removed.
+2. **Bug fix:** a second comparator run on the same day OVERWROTE that day's file (`write_daily_csv` opened it with "w"). 21 days (2026-05-31 .. 2026-11-14, mostly the June timing study) kept only their last run. Now `changes_store.append_changes` appends.
+3. **Restore:** those 21 daily files were rebuilt from the old cumulative history: +75,255 rows. Every existing daily row was already in the history (each daily file = that day's last run). Daily files now hold 267,095 rows with a content hash identical to the cumulative history.
+4. Readers (comparator `first_seen`, reporter, quality gate, dashboard) read the daily files through `changes_store.iter_changes()`.
+
+**Status:** Tests 28/28. E2E on a copy of real data: two comparator runs on the same day both kept; older days untouched; reporter/quality gate/dashboard totals unchanged (267,095). Change Parquet: 267,095 rows, 6.7 MB.
+
+**Files Modified:** `scraper/changes_store.py`, `scraper/comparator.py`, `scraper/reporter.py`, `scraper/quality_gate.py`, `scripts/export_parquet.py`, `.github/workflows/daily_scrape.yml`, `.gitignore`, `tests/test_changes_store.py`, `README.md`, `AGENTS.md`, `skills/propertyfinder-pipeline/SKILL.md`, `HANDOVER.md`, `data/changes/` (21 days restored, `monthly/` removed)
+
+---
+
+### **2026-12-21 - Change history split by month (GitHub 100 MB limit)** *(superseded by the entry above)*
 
 **Who:** Bader + Github Agent (AI)
 **What:** `data/changes/all_changes.csv` -> `data/changes/monthly/all_changes_YYYY-MM.csv`
