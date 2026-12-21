@@ -16,6 +16,8 @@ import csv
 import json
 import os
 import sys
+
+import changes_store
 from datetime import datetime, timezone
 
 BASE_DIR = os.path.join(os.path.dirname(__file__), "..")
@@ -201,12 +203,14 @@ def generate_full_report() -> dict:
 
     # Get changes stats
     changes_metrics = {}
-    all_changes_path = os.path.join(CHANGES_DIR, "all_changes.csv")
-    if os.path.exists(all_changes_path):
-        changes_rows = read_csv_rows(all_changes_path)
+    if changes_store.month_files():
+        total_changes, latest_date = 0, ""
+        for row in changes_store.iter_changes():
+            total_changes += 1
+            latest_date = max(latest_date, row.get("change_date") or "")
         changes_metrics = {
-            "total_changes": len(changes_rows),
-            "latest_date": changes_rows[-1].get("date") if changes_rows else ""
+            "total_changes": total_changes,
+            "latest_date": latest_date
         }
 
     metrics = {

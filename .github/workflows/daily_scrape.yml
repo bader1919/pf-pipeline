@@ -13,7 +13,7 @@ jobs:
   scrape:
     name: Scrape → Clean → Compare → Commit
     runs-on: ubuntu-latest
-    timeout-minutes: 300        # browser scrape takes ~1.5-2 h (~1,200 rendered pages, 1-2s apart); generous buffer
+    timeout-minutes: 300        # hybrid scrape ~50-60 min (~1,250 pages, 1-2s apart); buffer for browser fallback
 
     permissions:
       contents: write           # needed to push the data/ commit back
@@ -190,9 +190,10 @@ jobs:
 
           echo ""
           echo "=== Change log size ==="
-          if [ -f data/changes/all_changes.csv ]; then
-            CHANGES=$(( $(wc -l < data/changes/all_changes.csv) - 1 ))
-            echo "Cumulative change events: $CHANGES"
+          if ls data/changes/monthly/all_changes_*.csv >/dev/null 2>&1; then
+            CHANGES=$(awk 'FNR > 1' data/changes/monthly/all_changes_*.csv | wc -l)
+            echo "Cumulative change events: $CHANGES ($(ls data/changes/monthly/all_changes_*.csv | wc -l) monthly files)"
+            du -h data/changes/monthly/all_changes_*.csv | sort -k2 | tail -3
           else
-            echo "all_changes.csv not found (first run?)"
+            echo "No monthly change history yet (first run?)"
           fi

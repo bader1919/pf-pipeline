@@ -31,7 +31,8 @@ Bahrain real estate market intelligence pipeline producing ~25-26k listings (+ ~
 3. COMPARE (comparator.py)
    ├─ Diff: Today vs yesterday
    ├─ Track: New/removed/price changes
-   └─ Output: Change logs (data/changes/)
+   └─ Output: daily delta data/changes/YYYY-MM-DD.csv + monthly history
+              data/changes/monthly/all_changes_YYYY-MM.csv (changes_store.py)
 
 4. QUALITY GATE (quality_gate.py)
    ├─ Validate: 5 critical fields (95% threshold)
@@ -173,6 +174,7 @@ python scraper/update_handover.py --event "Bug Fix" --what "Fixed extraction bug
 | `cleaner.py` | Flattens JSON to CSV | Adding new fields, fixing extraction bugs |
 | `quality_gate.py` | Validates data quality | Changing thresholds, adding new checks |
 | `comparator.py` | Tracks changes over time | Change tracking logic |
+| `changes_store.py` | Monthly change-history files (read/append/split) | Reading the full history, dbt sources |
 | `reporter.py` | Generates reports | Report format changes |
 | `tests/test_pf_scraper.py` | WAF/fetch behaviour tests | Changing fetch or gate logic |
 | `HANDOVER.md` | Project log | EVERY code change |
@@ -253,7 +255,7 @@ print(list(first.get('property', {}).get('location', {}).keys()))  # Deep nested
 | Quality gate fails | Read quality_report.json, check thresholds | `data/latest/` |
 | Scrape slow (>2h) | `Pages fetched` line: high browser count = HTTP fast path broke | pf_scraper.py `PFBrowser` |
 | Scrape exits 1 | Category gate / WAF CAPTCHA / blocked route -- see WAF section | run log |
-| Commit data rejected | `all_changes.csv` > GitHub 100 MB limit (split per month planned) | `data/changes/` |
+| Commit data rejected (GH001 large file) | A committed file > 100 MB -- the change history is monthly so no single file grows forever; check `du -h data/changes/monthly` | `changes_store.py` |
 | GitHub Actions fails | Check workflow logs in Actions tab | `.github/workflows/` |
 | Wrong data extracted | Verify raw JSON structure hasn't changed | `data/raw/*.json` |
 
@@ -262,7 +264,8 @@ print(list(first.get('property', {}).get('location', {}).keys()))  # Deep nested
 **As of 2026-12-20**
 
 - Daily scrape runs at 20:00 UTC (`daily_scrape.yml`). Scraper moved to Playwright (AWS WAF); 6/6 categories verified complete (25,964 records; 25,590 in `all_listings.csv`).
-- **Open:** `data/changes/all_changes.csv` is over GitHub's 100 MB limit, so the "Commit data" step is rejected and `data/latest/` stays at the 2026-11-17 snapshot until it is split per month. Scrape, clean and R2 upload still succeed.
+- Change history split into monthly files `data/changes/monthly/all_changes_YYYY-MM.csv` (the single `all_changes.csv` hit GitHub's 100 MB limit and blocked commits). Read it via `changes_store.iter_changes()`; dbt/DuckDB reads the glob.
+- dbt is planned on top of the monthly files and `data/latest/`.
 - Check `HANDOVER.md` (Change Log, newest first) for anything newer.
 
 ## Git Workflow

@@ -23,11 +23,20 @@ Every day at 20:00 UTC the pipeline:
 |---|---|
 | `data/latest/all_listings.csv` | Full current snapshot — every active listing today |
 | `data/latest/*.csv` | Per-category snapshots |
-| `data/changes/all_changes.csv` | Cumulative change log — core demand intelligence |
+| `data/changes/monthly/all_changes_YYYY-MM.csv` | Cumulative change log, one file per month — core demand intelligence |
 | `data/changes/YYYY-MM-DD.csv` | Daily delta |
 | `dashboard/data.json` | Dashboard data (auto-generated) |
 
-## Demand analysis with `all_changes.csv`
+## Demand analysis with the change log
+
+The history is split by month (`change_date`) so no file reaches GitHub's 100 MB limit. Every file has the same columns and a header; read them all together:
+
+```sql
+-- DuckDB / dbt-duckdb source
+select * from read_csv('data/changes/monthly/all_changes_*.csv', header = true, all_varchar = true)
+```
+
+In Python: `changes_store.iter_changes()` (`scraper/changes_store.py`). Power BI: Get Data → Folder → `data/changes/monthly`.
 
 | `change_type` | What it means |
 |---|---|
@@ -50,8 +59,9 @@ Connect Power BI via GitHub raw URL + Personal Access Token:
 
 ```bash
 pip install -r scraper/requirements.txt
+python -m playwright install chromium
 
-python scraper/pf_scraper.py    # ~10-15 min
+python scraper/pf_scraper.py    # ~50-60 min
 python scraper/cleaner.py
 python scraper/comparator.py
 python scraper/reporter.py

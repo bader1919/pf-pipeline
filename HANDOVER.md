@@ -31,6 +31,25 @@
 
 ## 🔄 Change Log
 
+### **2026-12-21 - Change history split by month (GitHub 100 MB limit)**
+
+**Who:** Bader + Github Agent (AI)
+**What:** `data/changes/all_changes.csv` -> `data/changes/monthly/all_changes_YYYY-MM.csv`
+
+**Changes:**
+1. **Monthly history files**
+   - Issue: `all_changes.csv` reached 102 MB on the 2026-12-20 run; GitHub rejects files > 100 MB, so "Commit data" failed (GH001) even though scrape/clean/R2 succeeded
+   - Solution: one file per `change_date` month, same 40 columns + header in each, UTF-8 BOM, CRLF. New module `scraper/changes_store.py` (`iter_changes`, `append_changes`, `split_legacy`); comparator, reporter, quality gate and dashboard all read through it. Workflow summary counts across the monthly files.
+   - Migration: 267,095 rows split into 7 files (2026-05..2026-11, 4-32 MB); content hash identical before/after, `first_seen` map identical, old file deleted
+   - Ready for dbt: DuckDB/dbt source = `read_csv('data/changes/monthly/all_changes_*.csv')`
+2. **Fix:** quality gate `changes.latest_date` read a non-existent `date` column (always empty); now the max `change_date`
+
+**Status:** Tests 27/27 (6 new in `tests/test_changes_store.py`); comparator E2E on a copy of real data appended to `all_changes_2026-12.csv` and left older months untouched. The next run diffs against the 2026-11-17 snapshot, so expect one large catch-up month (~25k rows, ~10 MB) -- real churn, not an error.
+
+**Files Modified:** `scraper/changes_store.py` (new), `scraper/comparator.py`, `scraper/reporter.py`, `scraper/quality_gate.py`, `scripts/update_dashboard.py`, `.github/workflows/daily_scrape.yml`, `tests/test_changes_store.py` (new), `README.md`, `AGENTS.md`, `skills/propertyfinder-pipeline/SKILL.md`, `HANDOVER.md`, `data/changes/` (split)
+
+---
+
 ### **2026-12-20 - Faster scraper (Playwright hybrid) + AGENTS.md**
 
 **Who:** Bader + Github Agent (AI)

@@ -9,6 +9,7 @@ import csv
 import glob
 import json
 import os
+import sys
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,11 +17,13 @@ from statistics import mean, median
 from urllib.error import URLError, HTTPError
 from urllib.request import Request, urlopen
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scraper"))
+import changes_store  # noqa: E402
+
 LATEST_REPORT   = Path("data/latest_report.json")
 QUALITY_REPORT  = Path("data/latest/quality_report.json")
 ALL_LISTINGS    = Path("data/latest/all_listings.csv")
 CHANGES_DIR     = Path("data/changes")
-ALL_CHANGES     = CHANGES_DIR / "all_changes.csv"
 DASHBOARD_DATA  = Path("dashboard/data.json")
 SCRAPE_LOG      = Path("data/scrape_log.jsonl")
 
@@ -237,21 +240,18 @@ def load_daily_change_trend():
 # days_on_market computed by the comparator).
 # ---------------------------------------------------------------------------
 def load_aging_stats():
-    if not ALL_CHANGES.exists():
-        return None
     doms = []
     cat_doms = {}
-    with open(ALL_CHANGES, encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
-            if row.get("change_type") != "removed":
-                continue
-            try:
-                dom = int(row.get("days_on_market") or 0)
-            except (ValueError, TypeError):
-                continue
-            doms.append(dom)
-            cat = row.get("category") or "unknown"
-            cat_doms.setdefault(cat, []).append(dom)
+    for row in changes_store.iter_changes():
+        if row.get("change_type") != "removed":
+            continue
+        try:
+            dom = int(row.get("days_on_market") or 0)
+        except (ValueError, TypeError):
+            continue
+        doms.append(dom)
+        cat = row.get("category") or "unknown"
+        cat_doms.setdefault(cat, []).append(dom)
 
     if not doms:
         return None

@@ -3,7 +3,8 @@ PropertyFinder Bahrain — change comparator.
 Diffs today's snapshot (data/latest/) vs yesterday's backup (data/previous/).
 Outputs:
   data/changes/YYYY-MM-DD.csv     — today's delta (new / removed / price_changed)
-  data/changes/all_changes.csv    — cumulative history (appended every run)
+  data/changes/monthly/all_changes_YYYY-MM.csv — cumulative history, one file per
+                                   month (appended every run; see changes_store.py)
 
 Change types:
   new           → listing appeared for the first time (new supply)
@@ -18,12 +19,14 @@ import os
 import shutil
 from datetime import datetime, timezone
 
+import changes_store
+
 BASE_DIR    = os.path.join(os.path.dirname(__file__), "..")
 LATEST_DIR  = os.path.join(BASE_DIR, "data", "latest")
 PREV_DIR    = os.path.join(BASE_DIR, "data", "previous")
 CHANGES_DIR = os.path.join(BASE_DIR, "data", "changes")
 
-ALL_CHANGES_FILE = os.path.join(CHANGES_DIR, "all_changes.csv")
+MONTHLY_DIR = changes_store.MONTHLY_DIR
 
 CHANGE_COLUMNS = [
     "change_date",
@@ -92,16 +95,13 @@ def load_csv_by_id(path: str) -> dict:
     return rows
 
 
-def load_first_seen(all_changes_path: str) -> dict:
-    """Return {pf_id: first_seen_at} from cumulative history."""
+def load_first_seen(monthly_dir: str = MONTHLY_DIR) -> dict:
+    """Return {pf_id: first_seen_at} from cumulative history (oldest month first)."""
     first_seen = {}
-    if not os.path.exists(all_changes_path):
-        return first_seen
-    with open(all_changes_path, encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
-            pid = row.get("listing_id")
-            if pid and pid not in first_seen:
-                first_seen[pid] = row.get("first_seen_at") or row.get("scraped_at", "")
+    for row in changes_store.iter_changes(monthly_dir):
+        pid = row.get("listing_id")
+        if pid and pid not in first_seen:
+            first_seen[pid] = row.get("first_seen_at") or row.get("scraped_at", "")
     return first_seen
 
 
@@ -188,17 +188,6 @@ def build_change_row(
     }
 
 
-def append_to_all_changes(rows: list, all_changes_path: str):
-    if not rows:
-        return
-    write_header = not os.path.exists(all_changes_path)
-    with open(all_changes_path, "a", newline="", encoding="utf-8-sig") as f:
-        writer = csv.DictWriter(f, fieldnames=CHANGE_COLUMNS, extrasaction="ignore")
-        if write_header:
-            writer.writeheader()
-        writer.writerows(rows)
-
-
 def write_daily_csv(rows: list, change_date: str):
     if not rows:
         return
@@ -227,7 +216,7 @@ def main():
         print("  No previous snapshot — treating all current listings as 'new'.")
 
     # Load first-seen history
-    first_seen = load_first_seen(ALL_CHANGES_FILE)
+    first_seen = load_first_seen(MONTHLY_DIR)
 
     today_ids = set(today_all.keys())
     prev_ids  = set(prev_all.keys())
@@ -262,8 +251,9 @@ def main():
 
     if change_rows:
         write_daily_csv(change_rows, change_date)
-        append_to_all_changes(change_rows, ALL_CHANGES_FILE)
-        print(f"  Appended {len(change_rows)} rows -> {ALL_CHANGES_FILE}")
+        for path in changes_store.append_changes(change_rows, CHANGE_COLUMNS, MONTHLY_DIR):
+            print(f"  Appended to history -> {path}")
+        print(f"  Appended {len(change_rows)} rows to the monthly change history")
     else:
         print("  No changes detected.")
 

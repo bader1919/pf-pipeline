@@ -8,6 +8,8 @@ import csv
 import json
 from datetime import datetime, timezone
 
+import changes_store
+
 BASE_DIR = os.path.join(os.path.dirname(__file__), "..")
 LATEST_DIR = os.path.join(BASE_DIR, "data", "latest")
 CHANGES_DIR = os.path.join(BASE_DIR, "data", "changes")
@@ -88,9 +90,7 @@ def get_category_stats() -> dict:
 
 def get_change_stats() -> dict:
     """Get change tracking statistics."""
-    all_changes_path = os.path.join(CHANGES_DIR, "all_changes.csv")
-
-    if not os.path.exists(all_changes_path):
+    if not changes_store.month_files():
         return {"total_changes": 0, "by_type": {}}
 
     stats = {
@@ -99,13 +99,11 @@ def get_change_stats() -> dict:
     }
 
     try:
-        with open(all_changes_path, 'r', encoding='utf-8-sig') as f:
-            reader = csv.DictReader(f)
-            for row in reader:
-                stats["total_changes"] += 1
-                change_type = row.get("change_type", "")
-                if change_type in stats["by_type"]:
-                    stats["by_type"][change_type] += 1
+        for row in changes_store.iter_changes():
+            stats["total_changes"] += 1
+            change_type = row.get("change_type", "")
+            if change_type in stats["by_type"]:
+                stats["by_type"][change_type] += 1
     except Exception as e:
         print(f"    Error analyzing changes: {e}")
 
