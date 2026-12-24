@@ -1,33 +1,33 @@
 # Data Quality Gate Report
-**Generated:** 2026-12-23T00:56:08.584724+00:00
+**Generated:** 2026-12-24T00:45:21.841133+00:00
 **Status:** PASS
 
 ## Overall Statistics
-- **Total Listings:** 26,022
+- **Total Listings:** 26,066
 - **Quality Score:** 100.0%
 
 ## Critical Field Completeness
-- [PASS] **listing_id:** 100.0% (26,022 / 26,022)
-- [PASS] **price_value:** 100.0% (26,022 / 26,022)
-- [PASS] **latitude:** 100.0% (26,022 / 26,022)
-- [PASS] **longitude:** 100.0% (26,022 / 26,022)
-- [PASS] **title:** 100.0% (26,022 / 26,022)
+- [PASS] **listing_id:** 100.0% (26,066 / 26,066)
+- [PASS] **price_value:** 100.0% (26,066 / 26,066)
+- [PASS] **latitude:** 100.0% (26,066 / 26,066)
+- [PASS] **longitude:** 100.0% (26,066 / 26,066)
+- [PASS] **title:** 100.0% (26,066 / 26,066)
 
 ## Categories
 ### residential_rent
-- Rows: 15,644
+- Rows: 15,721
 - Quality: 100.0%
 
 ### residential_sale
-- Rows: 8,545
+- Rows: 8,547
 - Quality: 100.0%
 
 ### commercial_rent
-- Rows: 1,414
+- Rows: 1,380
 - Quality: 100.0%
 
 ### commercial_sale
-- Rows: 397
+- Rows: 396
 - Quality: 100.0%
 
 ### new_projects
@@ -35,6 +35,6 @@
 - Quality: 100.0%
 
 ## Pipeline Status
-- **Raw Records:** 26,400
-- **Last Scrape:** 2026-12-23T00:15:27.499799+00:00
-- **Total Changes:** 294,192
+- **Raw Records:** 26,444
+- **Last Scrape:** 2026-12-24T00:04:16.641100+00:00
+- **Total Changes:** 295,003

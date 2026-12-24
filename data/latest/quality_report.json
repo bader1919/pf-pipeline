@@ -1,199 +1,199 @@
 {
-  "report_time": "2026-12-23T00:56:08.584724+00:00",
+  "report_time": "2026-12-24T00:45:21.841133+00:00",
   "all_listings": {
     "filename": "all_listings.csv",
     "exists": true,
-    "row_count": 26022,
+    "row_count": 26066,
     "quality_score": 100.0,
     "field_stats": {
       "listing_id": {
         "empty": 0,
-        "populated": 26022,
+        "populated": 26066,
         "completeness_pct": 100.0
       },
       "price_value": {
         "empty": 0,
-        "populated": 26022,
+        "populated": 26066,
         "completeness_pct": 100.0
       },
       "latitude": {
         "empty": 0,
-        "populated": 26022,
+        "populated": 26066,
         "completeness_pct": 100.0
       },
       "longitude": {
         "empty": 0,
-        "populated": 26022,
+        "populated": 26066,
         "completeness_pct": 100.0
       },
       "title": {
         "empty": 0,
-        "populated": 26022,
+        "populated": 26066,
         "completeness_pct": 100.0
       }
     },
     "price_stats": {
-      "avg": 88530.23,
-      "min": 2.0,
+      "avg": 88332.16,
+      "min": 3.0,
       "max": 283459176.0,
-      "populated_count": 26020
+      "populated_count": 26064
     }
   },
   "categories": {
     "residential_rent": {
       "filename": "residential_rent.csv",
       "exists": true,
-      "row_count": 15644,
+      "row_count": 15721,
       "quality_score": 100.0,
       "field_stats": {
         "listing_id": {
           "empty": 0,
-          "populated": 15644,
+          "populated": 15721,
           "completeness_pct": 100.0
         },
         "price_value": {
           "empty": 0,
-          "populated": 15644,
+          "populated": 15721,
           "completeness_pct": 100.0
         },
         "latitude": {
           "empty": 0,
-          "populated": 15644,
+          "populated": 15721,
           "completeness_pct": 100.0
         },
         "longitude": {
           "empty": 0,
-          "populated": 15644,
+          "populated": 15721,
           "completeness_pct": 100.0
         },
         "title": {
           "empty": 0,
-          "populated": 15644,
+          "populated": 15721,
           "completeness_pct": 100.0
         }
       },
       "price_stats": {
-        "avg": 605.67,
+        "avg": 605.73,
         "min": 80.0,
         "max": 375000.0,
-        "populated_count": 15644
+        "populated_count": 15721
       }
     },
     "residential_sale": {
       "filename": "residential_sale.csv",
       "exists": true,
-      "row_count": 8545,
+      "row_count": 8547,
       "quality_score": 100.0,
       "field_stats": {
         "listing_id": {
           "empty": 0,
-          "populated": 8545,
+          "populated": 8547,
           "completeness_pct": 100.0
         },
         "price_value": {
           "empty": 0,
-          "populated": 8545,
+          "populated": 8547,
           "completeness_pct": 100.0
         },
         "latitude": {
           "empty": 0,
-          "populated": 8545,
+          "populated": 8547,
           "completeness_pct": 100.0
         },
         "longitude": {
           "empty": 0,
-          "populated": 8545,
+          "populated": 8547,
           "completeness_pct": 100.0
         },
         "title": {
           "empty": 0,
-          "populated": 8545,
+          "populated": 8547,
           "completeness_pct": 100.0
         }
       },
       "price_stats": {
-        "avg": 214280.64,
+        "avg": 214103.69,
         "min": 25.0,
         "max": 219585600.0,
-        "populated_count": 8545
+        "populated_count": 8547
       }
     },
     "commercial_rent": {
       "filename": "commercial_rent.csv",
       "exists": true,
-      "row_count": 1414,
+      "row_count": 1380,
       "quality_score": 100.0,
       "field_stats": {
         "listing_id": {
           "empty": 0,
-          "populated": 1414,
+          "populated": 1380,
           "completeness_pct": 100.0
         },
         "price_value": {
           "empty": 0,
-          "populated": 1414,
+          "populated": 1380,
           "completeness_pct": 100.0
         },
         "latitude": {
           "empty": 0,
-          "populated": 1414,
+          "populated": 1380,
           "completeness_pct": 100.0
         },
         "longitude": {
           "empty": 0,
-          "populated": 1414,
+          "populated": 1380,
           "completeness_pct": 100.0
         },
         "title": {
           "empty": 0,
-          "populated": 1414,
+          "populated": 1380,
           "completeness_pct": 100.0
         }
       },
       "price_stats": {
-        "avg": 942.24,
-        "min": 2.0,
+        "avg": 957.6,
+        "min": 3.0,
         "max": 17000.0,
-        "populated_count": 1414
+        "populated_count": 1380
       }
     },
     "commercial_sale": {
       "filename": "commercial_sale.csv",
       "exists": true,
-      "row_count": 397,
+      "row_count": 396,
       "quality_score": 100.0,
       "field_stats": {
         "listing_id": {
           "empty": 0,
-          "populated": 397,
+          "populated": 396,
           "completeness_pct": 100.0
         },
         "price_value": {
           "empty": 0,
-          "populated": 397,
+          "populated": 396,
           "completeness_pct": 100.0
         },
         "latitude": {
           "empty": 0,
-          "populated": 397,
+          "populated": 396,
           "completeness_pct": 100.0
         },
         "longitude": {
           "empty": 0,
-          "populated": 397,
+          "populated": 396,
           "completeness_pct": 100.0
         },
         "title": {
           "empty": 0,
-          "populated": 397,
+          "populated": 396,
           "completeness_pct": 100.0
         }
       },
       "price_stats": {
-        "avg": 1157641.37,
+        "avg": 1160009.15,
         "min": 2000.0,
         "max": 283459176.0,
-        "populated_count": 397
+        "populated_count": 396
       }
     },
     "new_projects": {
@@ -237,20 +237,20 @@
     }
   },
   "raw_data": {
-    "scraped_at": "2026-12-23T00:15:27.499799+00:00",
-    "total_records": 26400,
+    "scraped_at": "2026-12-24T00:04:16.641100+00:00",
+    "total_records": 26444,
     "categories": {
-      "residential_rent": 15644,
-      "residential_sale": 8545,
-      "commercial_rent": 1414,
-      "commercial_sale": 397,
+      "residential_rent": 15721,
+      "residential_sale": 8547,
+      "commercial_rent": 1380,
+      "commercial_sale": 396,
       "new_projects": 22,
       "agents": 378
     }
   },
   "changes": {
-    "total_changes": 294192,
-    "latest_date": "2026-12-23"
+    "total_changes": 295003,
+    "latest_date": "2026-12-24"
   },
   "violations": [],
   "passed_gate": true,
