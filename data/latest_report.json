@@ -1,53 +1,53 @@
 {
-  "report_generated_at": "2026-12-24T00:45:15.834290+00:00",
+  "report_generated_at": "2026-12-25T00:40:15.580741+00:00",
   "pipeline_status": "success",
-  "total_listings": 26066,
-  "complete_records": 26066,
+  "total_listings": 26085,
+  "complete_records": 26085,
   "data_completeness_rate": 100.0,
   "categories": {
     "residential_rent": {
       "exists": true,
-      "size": 41738726,
-      "rows": 15721,
-      "total_rows": 15721,
+      "size": 41680879,
+      "rows": 15697,
+      "total_rows": 15697,
       "empty_ids": 0,
       "empty_prices": 0,
       "empty_locations": 0,
-      "complete_records": 15721
+      "complete_records": 15697
     },
     "residential_sale": {
       "exists": true,
-      "size": 22181020,
-      "rows": 8547,
-      "total_rows": 8547,
+      "size": 22314451,
+      "rows": 8598,
+      "total_rows": 8598,
       "empty_ids": 0,
       "empty_prices": 0,
       "empty_locations": 0,
-      "complete_records": 8547
+      "complete_records": 8598
     },
     "commercial_rent": {
       "exists": true,
-      "size": 3495137,
-      "rows": 1380,
-      "total_rows": 1380,
+      "size": 3456867,
+      "rows": 1364,
+      "total_rows": 1364,
       "empty_ids": 0,
       "empty_prices": 0,
       "empty_locations": 0,
-      "complete_records": 1380
+      "complete_records": 1364
     },
     "commercial_sale": {
       "exists": true,
-      "size": 997846,
-      "rows": 396,
-      "total_rows": 396,
+      "size": 1015196,
+      "rows": 404,
+      "total_rows": 404,
       "empty_ids": 0,
       "empty_prices": 0,
       "empty_locations": 0,
-      "complete_records": 396
+      "complete_records": 404
     },
     "new_projects": {
       "exists": true,
-      "size": 30276,
+      "size": 30274,
       "rows": 22,
       "total_rows": 22,
       "empty_ids": 0,
@@ -57,35 +57,35 @@
     }
   },
   "changes": {
-    "total_changes": 295003,
+    "total_changes": 295781,
     "by_type": {
-      "new": 157907,
-      "removed": 131841,
-      "price_changed": 5255
+      "new": 158288,
+      "removed": 132203,
+      "price_changed": 5290
     }
   },
   "raw_data": {
     "exists": true,
-    "scraped_at": "2026-12-24T00:04:16.641100+00:00",
+    "scraped_at": "2026-12-25T00:00:21.436078+00:00",
     "categories": 6,
-    "total_records": 26444,
+    "total_records": 26464,
     "counts": {
-      "residential_rent": 15721,
-      "residential_sale": 8547,
-      "commercial_rent": 1380,
-      "commercial_sale": 396,
+      "residential_rent": 15697,
+      "residential_sale": 8598,
+      "commercial_rent": 1364,
+      "commercial_sale": 404,
       "new_projects": 22,
-      "agents": 378
+      "agents": 379
     }
   },
   "all_listings_file": {
     "exists": true,
-    "size": 68431547,
-    "rows": 26066,
-    "total_rows": 26066,
+    "size": 68486210,
+    "rows": 26085,
+    "total_rows": 26085,
     "empty_ids": 0,
     "empty_prices": 0,
     "empty_locations": 0,
-    "complete_records": 26066
+    "complete_records": 26085
   }
 }
