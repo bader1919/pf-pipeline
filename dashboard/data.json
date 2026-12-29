@@ -1,31 +1,23 @@
 {
-  "status": "healthy",
+  "status": "error",
   "last_run": "2026-12-28T00:15:46.547816+00:00",
-  "data_age_hours": 0.7,
+  "data_age_hours": 27.9,
   "snapshot_at": "2026-12-27T23:37:06.325456+00:00",
   "last_scrape": {
-    "date": "2026-12-27",
-    "scraped_at": "2026-12-27T23:37:06.325456+00:00",
-    "total": 26168,
+    "date": "2026-12-29",
+    "scraped_at": "2026-12-29T02:51:59.887199+00:00",
+    "total": 10701,
     "counts": {
-      "residential_rent": 15458,
-      "residential_sale": 8620,
-      "commercial_rent": 1283,
-      "commercial_sale": 403,
+      "residential_sale": 8622,
+      "commercial_rent": 1278,
+      "commercial_sale": 402,
       "new_projects": 22,
-      "agents": 382
+      "agents": 377
     },
-    "run_id": 52189064011
+    "run_id": 52436275017
   },
-  "days_without_data": 1,
+  "days_without_data": 2,
   "collection_history": [
-    {
-      "date": "2026-11-29",
-      "collected": 0,
-      "new": 0,
-      "removed": 0,
-      "price_changed": 0
-    },
     {
       "date": "2026-11-30",
       "collected": 0,
@@ -228,6 +220,13 @@
       "new": 637,
       "removed": 705,
       "price_changed": 15
+    },
+    {
+      "date": "2026-12-29",
+      "collected": 10701,
+      "new": 0,
+      "removed": 0,
+      "price_changed": 0
     }
   ],
   "quality_score": 100.0,
@@ -394,6 +393,14 @@
   },
   "anomalies": [
     {
+      "severity": "error",
+      "message": "The last scrape (2026-12-29) collected 10,701 listings -- no healthy scrape for 2 days. The newest data is from 27 December. PropertyFinder is answering with a bot challenge page instead of listings."
+    },
+    {
+      "severity": "warning",
+      "message": "'Daily Property Scrape' run actually failed (failed at step: Scrape PropertyFinder BH) -- see https://github.com/bader1919/pf-pipeline/actions/runs/52436275017 for logs."
+    },
+    {
       "severity": "info",
       "message": "Maximum listed price is 283,459,176 BHD -- verify this isn't a data-entry/scrape outlier."
     }
@@ -401,10 +408,19 @@
   "actions_health": {
     "workflows": [
       {
+        "name": "Daily Property Scrape",
+        "last_status": "completed",
+        "last_conclusion": "failure",
+        "last_run_at": "2026-12-29T02:51:06Z",
+        "real_failures_recent": 1,
+        "cosmetic_red_recent": 0,
+        "note": "1 run(s) actually failed -- see details below, needs attention."
+      },
+      {
         "name": "Update Pipeline Dashboard",
         "last_status": "in_progress",
         "last_conclusion": null,
-        "last_run_at": "2026-12-28T00:17:02Z",
+        "last_run_at": "2026-12-29T03:32:06Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
@@ -413,22 +429,21 @@
         "name": "pages build and deployment",
         "last_status": "in_progress",
         "last_conclusion": null,
-        "last_run_at": "2026-12-28T00:16:54Z",
-        "real_failures_recent": 0,
-        "cosmetic_red_recent": 0,
-        "note": null
-      },
-      {
-        "name": "Daily Property Scrape",
-        "last_status": "completed",
-        "last_conclusion": "success",
-        "last_run_at": "2026-12-27T23:36:08Z",
+        "last_run_at": "2026-12-29T03:31:57Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
       }
     ],
-    "real_failure_details": []
+    "real_failure_details": [
+      {
+        "workflow": "Daily Property Scrape",
+        "run_id": 52436275017,
+        "failed_step": "Scrape PropertyFinder BH",
+        "ran_at": "2026-12-29T02:51:06Z",
+        "html_url": "https://github.com/bader1919/pf-pipeline/actions/runs/52436275017"
+      }
+    ]
   },
   "pipeline_steps": [
     {
@@ -833,5 +848,5 @@
       }
     ]
   },
-  "dashboard_updated": "2026-12-28T00:17:37.133687+00:00"
+  "dashboard_updated": "2026-12-29T03:32:37.710441+00:00"
 }
