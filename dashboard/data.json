@@ -1,31 +1,24 @@
 {
   "status": "healthy",
-  "last_run": "2027-01-01T01:58:04.007800+00:00",
+  "last_run": "2027-01-02T01:47:23.582219+00:00",
   "data_age_hours": 0.7,
-  "snapshot_at": "2027-01-01T01:18:25.353260+00:00",
+  "snapshot_at": "2027-01-02T01:08:09.606165+00:00",
   "last_scrape": {
-    "date": "2027-01-01",
-    "scraped_at": "2027-01-01T01:18:25.353260+00:00",
-    "total": 26096,
+    "date": "2027-01-02",
+    "scraped_at": "2027-01-02T01:08:09.606165+00:00",
+    "total": 25824,
     "counts": {
-      "residential_rent": 15308,
-      "residential_sale": 8682,
-      "commercial_rent": 1290,
-      "commercial_sale": 416,
+      "residential_rent": 15182,
+      "residential_sale": 8577,
+      "commercial_rent": 1280,
+      "commercial_sale": 386,
       "new_projects": 22,
-      "agents": 378
+      "agents": 377
     },
-    "run_id": 53068019579
+    "run_id": 53227273463
   },
   "days_without_data": 0,
   "collection_history": [
-    {
-      "date": "2026-12-03",
-      "collected": 0,
-      "new": 0,
-      "removed": 0,
-      "price_changed": 0
-    },
     {
       "date": "2026-12-04",
       "collected": null,
@@ -228,32 +221,39 @@
       "new": 486,
       "removed": 148,
       "price_changed": 28
+    },
+    {
+      "date": "2027-01-02",
+      "collected": 25824,
+      "new": 85,
+      "removed": 356,
+      "price_changed": 5
     }
   ],
   "quality_score": 100.0,
-  "total_listings": 25718,
-  "new_listings": 486,
-  "removed_listings": 148,
-  "price_changed_listings": 28,
+  "total_listings": 25447,
+  "new_listings": 85,
+  "removed_listings": 356,
+  "price_changed_listings": 5,
   "categories": [
     {
       "category": "residential_rent",
-      "rows": 15308,
+      "rows": 15182,
       "quality_score": 100.0
     },
     {
       "category": "residential_sale",
-      "rows": 8682,
+      "rows": 8577,
       "quality_score": 100.0
     },
     {
       "category": "commercial_rent",
-      "rows": 1290,
+      "rows": 1280,
       "quality_score": 100.0
     },
     {
       "category": "commercial_sale",
-      "rows": 416,
+      "rows": 386,
       "quality_score": 100.0
     },
     {
@@ -263,14 +263,6 @@
     }
   ],
   "change_trend": [
-    {
-      "date": "2026-11-13",
-      "new": 570,
-      "removed": 1819,
-      "price_changed": 37,
-      "total": 2426,
-      "scraped_at": "2026-11-13T01:03:04.338093+00:00"
-    },
     {
       "date": "2026-11-14",
       "new": 510,
@@ -374,22 +366,30 @@
       "price_changed": 28,
       "total": 662,
       "scraped_at": "2027-01-01T01:18:25.353260+00:00"
+    },
+    {
+      "date": "2027-01-02",
+      "new": 85,
+      "removed": 356,
+      "price_changed": 5,
+      "total": 446,
+      "scraped_at": "2027-01-02T01:08:09.606165+00:00"
     }
   ],
   "aging": {
-    "sample_size": 135659,
-    "avg_days_on_market": 39.2,
+    "sample_size": 136015,
+    "avg_days_on_market": 39.3,
     "median_days_on_market": 29,
-    "max_days_on_market": 213,
+    "max_days_on_market": 214,
     "distribution": {
       "same_day": 3902,
-      "1-7_days": 16730,
-      "8-30_days": 55994,
-      "31-90_days": 44797,
-      "90+_days": 14236
+      "1-7_days": 16733,
+      "8-30_days": 56136,
+      "31-90_days": 44882,
+      "90+_days": 14362
     },
     "by_category_avg": {
-      "unknown": 39.2
+      "unknown": 39.3
     }
   },
   "anomalies": [
@@ -404,7 +404,7 @@
         "name": "Daily Property Scrape",
         "last_status": "completed",
         "last_conclusion": "success",
-        "last_run_at": "2027-01-01T01:17:31Z",
+        "last_run_at": "2027-01-02T01:07:21Z",
         "real_failures_recent": 1,
         "cosmetic_red_recent": 0,
         "note": "1 run(s) actually failed -- see details below, needs attention."
@@ -413,7 +413,7 @@
         "name": "Update Pipeline Dashboard",
         "last_status": "in_progress",
         "last_conclusion": null,
-        "last_run_at": "2027-01-01T01:59:02Z",
+        "last_run_at": "2027-01-02T01:48:49Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
@@ -422,7 +422,7 @@
         "name": "pages build and deployment",
         "last_status": "in_progress",
         "last_conclusion": null,
-        "last_run_at": "2027-01-01T01:58:55Z",
+        "last_run_at": "2027-01-02T01:48:41Z",
         "real_failures_recent": 0,
         "cosmetic_red_recent": 0,
         "note": null
@@ -476,35 +476,35 @@
     }
   ],
   "field_fill_rates": {
-    "row_count": 25718,
+    "row_count": 25447,
     "groups": {
       "Identity": [
         {
           "field": "listing_id",
           "fill_pct": 100.0,
-          "filled": 25718,
-          "total": 25718,
+          "filled": 25447,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "pf_id",
           "fill_pct": 100.0,
-          "filled": 25718,
-          "total": 25718,
+          "filled": 25447,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "title",
           "fill_pct": 100.0,
-          "filled": 25718,
-          "total": 25718,
+          "filled": 25447,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "share_url",
           "fill_pct": 100.0,
-          "filled": 25718,
-          "total": 25718,
+          "filled": 25447,
+          "total": 25447,
           "present_in_schema": true
         }
       ],
@@ -512,22 +512,22 @@
         {
           "field": "price_value",
           "fill_pct": 100.0,
-          "filled": 25718,
-          "total": 25718,
+          "filled": 25447,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "price_currency",
           "fill_pct": 100.0,
-          "filled": 25718,
-          "total": 25718,
+          "filled": 25447,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "price_period",
           "fill_pct": 99.9,
-          "filled": 25696,
-          "total": 25718,
+          "filled": 25425,
+          "total": 25447,
           "present_in_schema": true
         }
       ],
@@ -535,15 +535,15 @@
         {
           "field": "size_value",
           "fill_pct": 99.9,
-          "filled": 25695,
-          "total": 25718,
+          "filled": 25424,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "size_unit",
           "fill_pct": 99.9,
-          "filled": 25696,
-          "total": 25718,
+          "filled": 25425,
+          "total": 25447,
           "present_in_schema": true
         }
       ],
@@ -551,50 +551,50 @@
         {
           "field": "latitude",
           "fill_pct": 100.0,
-          "filled": 25718,
-          "total": 25718,
+          "filled": 25447,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "longitude",
           "fill_pct": 100.0,
-          "filled": 25718,
-          "total": 25718,
+          "filled": 25447,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "region_name",
           "fill_pct": 100.0,
-          "filled": 25718,
-          "total": 25718,
+          "filled": 25447,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "area_name",
           "fill_pct": 100.0,
-          "filled": 25718,
-          "total": 25718,
+          "filled": 25447,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "community",
           "fill_pct": 26.1,
-          "filled": 6702,
-          "total": 25718,
+          "filled": 6644,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "sub_community",
           "fill_pct": 3.4,
-          "filled": 878,
-          "total": 25718,
+          "filled": 873,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "location_full_name",
           "fill_pct": 100.0,
-          "filled": 25718,
-          "total": 25718,
+          "filled": 25447,
+          "total": 25447,
           "present_in_schema": true
         }
       ],
@@ -602,36 +602,36 @@
         {
           "field": "agent_name",
           "fill_pct": 100.0,
-          "filled": 25718,
-          "total": 25718,
+          "filled": 25447,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "agent_id",
           "fill_pct": 99.9,
-          "filled": 25696,
-          "total": 25718,
+          "filled": 25425,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "agent_email",
           "fill_pct": 0.0,
           "filled": 0,
-          "total": 25718,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "agent_is_super_agent",
           "fill_pct": 99.9,
-          "filled": 25696,
-          "total": 25718,
+          "filled": 25425,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "agent_languages",
           "fill_pct": 87.4,
-          "filled": 22483,
-          "total": 25718,
+          "filled": 22233,
+          "total": 25447,
           "present_in_schema": true
         }
       ],
@@ -639,29 +639,29 @@
         {
           "field": "broker_name",
           "fill_pct": 100.0,
-          "filled": 25718,
-          "total": 25718,
+          "filled": 25447,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "broker_id",
           "fill_pct": 100.0,
-          "filled": 25718,
-          "total": 25718,
+          "filled": 25447,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "broker_phone",
           "fill_pct": 99.9,
-          "filled": 25696,
-          "total": 25718,
+          "filled": 25425,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "broker_address",
           "fill_pct": 99.9,
-          "filled": 25696,
-          "total": 25718,
+          "filled": 25425,
+          "total": 25447,
           "present_in_schema": true
         }
       ],
@@ -669,22 +669,22 @@
         {
           "field": "contact_phone",
           "fill_pct": 99.9,
-          "filled": 25696,
-          "total": 25718,
+          "filled": 25425,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "contact_whatsapp",
           "fill_pct": 99.9,
-          "filled": 25696,
-          "total": 25718,
+          "filled": 25425,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "contact_email",
           "fill_pct": 0.0,
           "filled": 0,
-          "total": 25718,
+          "total": 25447,
           "present_in_schema": true
         }
       ],
@@ -692,15 +692,15 @@
         {
           "field": "listed_date",
           "fill_pct": 99.9,
-          "filled": 25696,
-          "total": 25718,
+          "filled": 25425,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "last_refreshed_at",
-          "fill_pct": 8.9,
-          "filled": 2291,
-          "total": 25718,
+          "fill_pct": 9.0,
+          "filled": 2284,
+          "total": 25447,
           "present_in_schema": true
         }
       ],
@@ -708,52 +708,52 @@
         {
           "field": "property_type",
           "fill_pct": 100.0,
-          "filled": 25715,
-          "total": 25718,
+          "filled": 25444,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "bedrooms",
-          "fill_pct": 80.8,
-          "filled": 20793,
-          "total": 25718,
+          "fill_pct": 81.0,
+          "filled": 20616,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "bathrooms",
-          "fill_pct": 86.4,
-          "filled": 22225,
-          "total": 25718,
+          "fill_pct": 86.5,
+          "filled": 22023,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "completion_status",
-          "fill_pct": 22.0,
-          "filled": 5647,
-          "total": 25718,
+          "fill_pct": 21.9,
+          "filled": 5581,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "furnished",
-          "fill_pct": 85.8,
-          "filled": 22056,
-          "total": 25718,
+          "fill_pct": 85.9,
+          "filled": 21854,
+          "total": 25447,
           "present_in_schema": true
         }
       ],
       "Amenities": [
         {
           "field": "amenity_codes",
-          "fill_pct": 86.3,
-          "filled": 22202,
-          "total": 25718,
+          "fill_pct": 86.4,
+          "filled": 21998,
+          "total": 25447,
           "present_in_schema": true
         },
         {
           "field": "amenity_names",
-          "fill_pct": 86.3,
-          "filled": 22202,
-          "total": 25718,
+          "fill_pct": 86.4,
+          "filled": 21998,
+          "total": 25447,
           "present_in_schema": true
         }
       ]
@@ -841,5 +841,5 @@
       }
     ]
   },
-  "dashboard_updated": "2027-01-01T01:59:30.821989+00:00"
+  "dashboard_updated": "2027-01-02T01:49:22.392384+00:00"
 }
